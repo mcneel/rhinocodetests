@@ -1771,12 +1771,22 @@ import os
                     CSharpCompletionProvider.CompletionProvider.DefaultAssemblies.Select(r => r.Location).ToList()
                 );
 
+#if RC8_39
+            // RH-100698: runtime references are resolved per target framework
+            TargetFramework target = code.ResolveTargetFramework();
+            AddCSharpReferences(provider, code.Language.Runtime.GetReferences(target));
+#else
             AddCSharpReferences(provider, code.Language.Runtime.References);
+#endif
             AddCSharpReferences(provider, RhinoCode.Platforms.GetReferences());
             AddCSharpReferences(provider, code.References);
 
             if (code.Text.GetPackageSpecs()
+#if RC8_39
+                    .Packages.TryResolveReferences(code, target, out IEnumerable<CompileReference> references, out Diagnosis _))
+#else
                     .Packages.TryResolveReferences(code, out IEnumerable<CompileReference> references, out Diagnosis _))
+#endif
             {
                 AddCSharpReferences(provider, references);
             }
