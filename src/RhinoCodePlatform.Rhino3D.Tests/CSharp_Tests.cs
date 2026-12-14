@@ -2530,7 +2530,9 @@ if (";
         public void TestCSharp_Complete_BeforeTyping_AfterName()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 23 with BeforeTyping: about 120 keywords and functions, as before
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
+            // case 23 with BeforeTyping: nothing fits after a name and a space
+            // (before RH-100116, about 120 keywords that did not fit there)
             string s = @"// #! csharp
 using System;
 using Rhino.Geometry;
@@ -2542,7 +2544,7 @@ var y = b ";
 
             CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).ToArray();
 
-            Assert.Greater(completions.Length, 100);
+            Assert.IsEmpty(completions);
         }
 #endif
 
@@ -6988,6 +6990,7 @@ List<int> f = new ";
         public void TestCSharp_Complete_ObjectCreation_Imported_IList()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86465
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
             string s = @"// #! csharp
 using System.Collections;
 using System.Collections.Generic;
@@ -6999,16 +7002,20 @@ IList t = new ";
 
             Assert.GreaterOrEqual(completions.Length, 5);
 
+            // only the types that new can create there are offered, so not the abstract CollectionBase
+            string[] names = completions.Select(c => c.Text).ToArray();
+            Assert.False(names.Contains(nameof(System.Collections.CollectionBase)));
+
             CompletionInfo c;
             int index = 0;
 
             c = completions[index];
-            Assert.AreEqual(nameof(System.Collections.CollectionBase), c.Text);
+            Assert.AreEqual(nameof(System.Collections.ArrayList), c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
             index++;
 
             c = completions[index];
-            Assert.AreEqual(nameof(System.Collections.ArrayList), c.Text);
+            Assert.AreEqual(nameof(Rhino.Geometry.Interpolator), c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
             index++;
 
@@ -7021,11 +7028,6 @@ IList t = new ";
             c = completions[index];
             Assert.AreEqual(nameof(Rhino.Geometry.Polyline), c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
-            index++;
-
-            c = completions[index];
-            Assert.AreEqual(nameof(Rhino.Geometry.Interpolator), c.Text);
-            Assert.AreEqual(CompletionKind.Class, c.Kind);
         }
 
         [Test]
@@ -7033,6 +7035,7 @@ IList t = new ";
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-96184
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86465
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
             string s = @"// #! csharp
 // net9.0
 using System.Collections;
@@ -7045,13 +7048,12 @@ IList t = new ";
 
             Assert.GreaterOrEqual(completions.Length, 5);
 
+            // only the types that new can create there are offered, so not the abstract CollectionBase
+            string[] names = completions.Select(c => c.Text).ToArray();
+            Assert.False(names.Contains(nameof(System.Collections.CollectionBase)));
+
             CompletionInfo c;
             int index = 0;
-
-            c = completions[index];
-            Assert.AreEqual(nameof(System.Collections.CollectionBase), c.Text);
-            Assert.AreEqual(CompletionKind.Class, c.Kind);
-            index++;
 
             c = completions[index];
             Assert.AreEqual(nameof(System.Collections.ArrayList), c.Text);
@@ -7059,7 +7061,7 @@ IList t = new ";
             index++;
 
             c = completions[index];
-            Assert.AreEqual("OrderedDictionary<TKey, TValue>", c.Text);
+            Assert.AreEqual(nameof(Rhino.Geometry.Interpolator), c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
             index++;
 
@@ -7070,12 +7072,12 @@ IList t = new ";
             index++;
 
             c = completions[index];
-            Assert.AreEqual(nameof(Rhino.Geometry.Polyline), c.Text);
+            Assert.AreEqual("OrderedDictionary<TKey, TValue>", c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
             index++;
 
             c = completions[index];
-            Assert.AreEqual(nameof(Rhino.Geometry.Interpolator), c.Text);
+            Assert.AreEqual(nameof(Rhino.Geometry.Polyline), c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
         }
 
@@ -7083,6 +7085,7 @@ IList t = new ";
         public void TestCSharp_Complete_ObjectCreation_Imported_Var()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86465
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
             string s = @"// #! csharp
 using System.Collections;
 using System.Collections.Generic;
@@ -7101,9 +7104,13 @@ var m = new ";
             Assert.AreEqual(CompletionKind.Class, c.Kind);
             Assert.AreEqual(nameof(System.Collections.BitArray), c.CommitText);
 
-            c = completions.First(c => c.Text == "KeyValuePair");
-            Assert.AreEqual(nameof(System.Collections.Generic.KeyValuePair), c.Text);
-            Assert.AreEqual(CompletionKind.Class, c.Kind);
+            // new creates the KeyValuePair<TKey, TValue> struct; the static class KeyValuePair cannot be created
+            string[] names = completions.Select(c => c.Text).ToArray();
+            Assert.False(names.Contains(nameof(System.Collections.Generic.KeyValuePair)));
+
+            c = completions.First(c => c.Text == "KeyValuePair<TKey, TValue>");
+            Assert.AreEqual("KeyValuePair<TKey, TValue>", c.Text);
+            Assert.AreEqual(CompletionKind.Struct, c.Kind);
             Assert.AreEqual(nameof(System.Collections.Generic.KeyValuePair), c.CommitText);
 
             c = completions.First(c => c.Text == "ArcCurve");
@@ -7162,6 +7169,7 @@ var m = new ";
         public void TestCSharp_Complete_ObjectCreation_LocalFunction_Void()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86465
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
             string s = @"// #! csharp
 void Jack() {}
 var m = new J";
@@ -7169,13 +7177,11 @@ var m = new J";
 
             CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
-            CompletionInfo c;
+            string[] names = completions.Select(c => c.Text).ToArray();
 
-            c = completions.First(c => c.Text == "Jack");
-            Assert.AreEqual(CompletionKind.Function, c.Kind);
-
-            c = completions.First(c => c.Text == "join");
-            Assert.AreEqual(CompletionKind.Keyword, c.Kind);
+            // a type goes after new, so neither the local function nor the join keyword is offered
+            Assert.False(names.Contains("Jack"));
+            Assert.False(names.Contains("join"));
         }
 
         [Test]
@@ -7666,6 +7672,7 @@ class D {
         public void TestCSharp_Complete_Keywords(string s)
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86465
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
             CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
@@ -7674,16 +7681,50 @@ class D {
 
             CompletionInfo c;
 
+            // only the keywords that fit at the start of a statement are offered
+            c = completions.First(c => c.Text == "if");
+            Assert.AreEqual("if", c.Text);
+            Assert.AreEqual(CompletionKind.Keyword, c.Kind);
+
+            c = completions.First(c => c.Text == "var");
+            Assert.AreEqual("var", c.Text);
+            Assert.AreEqual(CompletionKind.Keyword, c.Kind);
+
+            c = completions.First(c => c.Text == "return");
+            Assert.AreEqual("return", c.Text);
+            Assert.AreEqual(CompletionKind.Keyword, c.Kind);
+
+            c = completions.First(c => c.Text == "while");
+            Assert.AreEqual("while", c.Text);
+            Assert.AreEqual(CompletionKind.Keyword, c.Kind);
+
+            // catch only follows a try block, and unmanaged is a generic constraint
+            string[] names = completions.Select(c => c.Text).ToArray();
+
+            Assert.False(names.Contains("catch"));
+            Assert.False(names.Contains("unmanaged"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Keywords_Method()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
+            // this and yield fit at the start of a statement in a method, not at the top level of a script
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+class D {
+    public void Test()
+    {
+        ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+
+            CompletionInfo c;
+
             c = completions.First(c => c.Text == "this");
             Assert.AreEqual("this", c.Text);
-            Assert.AreEqual(CompletionKind.Keyword, c.Kind);
-
-            c = completions.First(c => c.Text == "catch");
-            Assert.AreEqual("catch", c.Text);
-            Assert.AreEqual(CompletionKind.Keyword, c.Kind);
-
-            c = completions.First(c => c.Text == "unmanaged");
-            Assert.AreEqual("unmanaged", c.Text);
             Assert.AreEqual(CompletionKind.Keyword, c.Kind);
 
             c = completions.First(c => c.Text == "yield");
