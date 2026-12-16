@@ -1789,7 +1789,7 @@ import os
             CompleteOptions opts = options ?? CompleteOptions.Empty;
 
             code.Language.Support.BeginSupport(code);
-            IEnumerable<CompletionInfo> completions = code.Language.Support.Complete(SupportRequest.Empty, code, position, opts);
+            IEnumerable<CompletionInfo> completions = code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, position, opts);
             code.Language.Support.EndSupport(code);
 
             // NOTE:
@@ -2368,7 +2368,7 @@ b.";
         static IEnumerable<SignatureInfo> CompleteSignatureAtPosition(Code code, int position, CompleteSignatureOptions? options = default)
         {
             code.Language.Support.BeginSupport(code);
-            IEnumerable<SignatureInfo> completions = code.Language.Support.CompleteSignature(SupportRequest.Empty, code, position, options ?? CompleteSignatureOptions.Empty);
+            IEnumerable<SignatureInfo> completions = code.Language.Support.CompleteSignature(SupportRequest.FromCurrentSynchronizationContext(), code, position, options ?? CompleteSignatureOptions.Empty);
             code.Language.Support.EndSupport(code);
             return completions;
         }
@@ -2445,11 +2445,11 @@ unsafe
             support.BeginSupport(code);
             try
             {
-                Assert.IsNotEmpty(support.Complete(SupportRequest.Empty, code, s.Length, CompleteOptions.Empty));
+                Assert.IsNotEmpty(support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, s.Length, CompleteOptions.Empty));
 
                 Assert.True(code.TryDiagnose(new DiagnoseOptions { Errors = true }, out IEnumerable<Diagnostic> _));
 
-                Assert.IsNotEmpty(support.Complete(SupportRequest.Empty, code, s.Length, CompleteOptions.Empty));
+                Assert.IsNotEmpty(support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, s.Length, CompleteOptions.Empty));
             }
             finally
             {
@@ -8725,12 +8725,12 @@ I.";
             c = completions[0];
             Assert.AreEqual(nameof(System.IO.BinaryReader), c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
-            Assert.AreEqual("System.IO", c.Description);
+            Assert.AreEqual("System.IO", c.Documentation.Description);
 
             c = completions[1];
             Assert.AreEqual(nameof(System.IO.BinaryWriter), c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
-            Assert.AreEqual("System.IO", c.Description);
+            Assert.AreEqual("System.IO", c.Documentation.Description);
         }
 
         [Test]
@@ -8785,12 +8785,12 @@ Color c = ";
             c = completions[0];
             Assert.AreEqual("Color", c.Text);
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("Eto.Drawing", c.Description);
+            Assert.AreEqual("Eto.Drawing", c.Documentation.Description);
 
             c = completions[1];
             Assert.AreEqual("Color", c.Text);
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("System.Drawing", c.Description);
+            Assert.AreEqual("System.Drawing", c.Documentation.Description);
 
             c = completions[2];
             Assert.AreEqual("new", c.Text);
@@ -8875,7 +8875,7 @@ class D : Rhino.Input.Custom.GetString
             c = completions[0];
             Assert.AreEqual("int", c.Text);
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("System", c.Description);
+            Assert.AreEqual("System", c.Documentation.Description);
         }
 
         [Test]
@@ -8911,12 +8911,12 @@ class D : Rhino.Input.Custom.GetString
             c = completions[2];
             Assert.AreEqual("result", c.Text);
             Assert.AreEqual(CompletionKind.Variable, c.Kind);
-            Assert.AreEqual(string.Empty, c.Description);
+            Assert.AreEqual(string.Empty, c.Documentation.Description);
 
             c = completions[3];
             Assert.AreEqual("bool", c.Text);
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("System", c.Description);
+            Assert.AreEqual("System", c.Documentation.Description);
         }
 
         [Test]
@@ -8943,12 +8943,12 @@ Brep LocalFunc()
             c = completions[0];
             Assert.AreEqual("model", c.Text);
             Assert.AreEqual(CompletionKind.Variable, c.Kind);
-            Assert.AreEqual(string.Empty, c.Description);
+            Assert.AreEqual(string.Empty, c.Documentation.Description);
 
             c = completions[1];
             Assert.AreEqual("Brep", c.Text);
             Assert.AreEqual(CompletionKind.Class, c.Kind);
-            Assert.AreEqual("Rhino.Geometry", c.Description);
+            Assert.AreEqual("Rhino.Geometry", c.Documentation.Description);
         }
 
         [Test]
@@ -8993,11 +8993,11 @@ namespace Rhino.Runtime.Code.Languages.Roslyn.Core
 
             c = completions.First(c => c.Text == "SignatureInfo");
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Description);
+            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Documentation.Description);
 
             c = completions.First(c => c.Text == "SignatureParamInfo");
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Description);
+            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Documentation.Description);
         }
 
         [Test]
@@ -9081,11 +9081,11 @@ namespace Rhino.Runtime.Code.Languages.Roslyn.Core
 
             c = completions.First(c => c.Text == "CompleteOptions");
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Description);
+            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Documentation.Description);
 
             c = completions.First(c => c.Text == "CompleteSignatureOptions");
             Assert.AreEqual(CompletionKind.Struct, c.Kind);
-            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Description);
+            Assert.AreEqual("Rhino.Runtime.Code.Languages", c.Documentation.Description);
         }
 
         [Test]
@@ -9121,22 +9121,22 @@ public abstract class RoslynCode<TLangVerison> : Code
             c = completions[0];
             Assert.AreEqual(nameof(ResetStreamPolicy), c.Text);
             Assert.AreEqual(CompletionKind.Enum, c.Kind);
-            Assert.AreEqual("Rhino.Runtime.Code.Execution", c.Description);
+            Assert.AreEqual("Rhino.Runtime.Code.Execution", c.Documentation.Description);
 
             c = completions[1];
             Assert.AreEqual(nameof(ResetStreamPolicy) + '.' + nameof(ResetStreamPolicy.ResetToPlatformStream), c.Text);
             Assert.AreEqual(CompletionKind.EnumMember, c.Kind);
-            Assert.AreEqual(string.Empty, c.Description);
+            Assert.AreEqual(string.Empty, c.Documentation.Description);
 
             c = completions[2];
             Assert.AreEqual(nameof(ResetStreamPolicy) + '.' + nameof(ResetStreamPolicy.ResetToStandardStream), c.Text);
             Assert.AreEqual(CompletionKind.EnumMember, c.Kind);
-            Assert.AreEqual(string.Empty, c.Description);
+            Assert.AreEqual(string.Empty, c.Documentation.Description);
 
             c = completions[3];
             Assert.AreEqual(nameof(ResetStreamPolicy) + '.' + nameof(ResetStreamPolicy.ResetToPreviousStream), c.Text);
             Assert.AreEqual(CompletionKind.EnumMember, c.Kind);
-            Assert.AreEqual(string.Empty, c.Description);
+            Assert.AreEqual(string.Empty, c.Documentation.Description);
         }
 
         [Test]
@@ -10627,7 +10627,7 @@ int x = 42;
 ");
 
             code.Language.Support.BeginSupport(code);
-            string result = code.Language.Support.Format(SupportRequest.Empty, code, FormatOptions.Empty);
+            string result = code.Language.Support.Format(SupportRequest.FromCurrentSynchronizationContext(), code, FormatOptions.Empty);
             code.Language.Support.EndSupport(code);
 
             // unset IndentWithSpaces must fall back to spaces like every other
@@ -10651,7 +10651,7 @@ int x = 42;
 ");
 
             code.Language.Support.BeginSupport(code);
-            string result = code.Language.Support.Format(SupportRequest.Empty, code, new FormatOptions { IndentWithSpaces = false });
+            string result = code.Language.Support.Format(SupportRequest.FromCurrentSynchronizationContext(), code, new FormatOptions { IndentWithSpaces = false });
             code.Language.Support.EndSupport(code);
 
             StringAssert.Contains("\tpublic void Run()", result);

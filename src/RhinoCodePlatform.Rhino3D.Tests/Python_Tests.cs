@@ -72,7 +72,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.Empty, code, s.Length, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, s.Length, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
             string[] names = completions.Select(c => c.Text).ToArray();
@@ -101,7 +101,7 @@ class MyComponent(  Grasshopper.Kernel.GH_ScriptInstance      ):
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.Empty, code, s.Length, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, s.Length, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
             string[] names = completions.Select(c => c.Text).ToArray();
@@ -130,7 +130,7 @@ class MyComponent(  component      ):
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.Empty, code, s.Length, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, s.Length, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
             string[] names = completions.Select(c => c.Text).ToArray();
