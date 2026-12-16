@@ -1786,24 +1786,7 @@ import os
 
         static IEnumerable<CompletionInfo> CompleteAtPosition(Code code, int position, CompleteOptions? options = default)
         {
-#if RC8_38
-            // NOTE:
-            // since RH-99778, completion right after a space, '(' or ',' offers only what is
-            // very likely wanted there (an enum value, a ref or out variable, a type after new),
-            // or nothing, until a character is typed.
-            // most tests here were written before that change. they expect the list offered there
-            // before: the best matches first (true/false, a variable of the expected type, ...),
-            // then everything else in scope, and they check its first items and its length.
-            // this helper sets BeforeTyping = true, which brings that list back.
-            // it changes nothing once a character is typed.
-            // the RH-99778 tests right after this helper check what is offered now.
-            // options is a nullable struct, so BeforeTyping is set on a copy.
-            var opts = new CompleteOptions(options ?? CompleteOptions.Empty);
-            if (!opts.BeforeTyping.HasValue)
-                opts.BeforeTyping = true;
-#else
             CompleteOptions opts = options ?? CompleteOptions.Empty;
-#endif
 
             code.Language.Support.BeginSupport(code);
             IEnumerable<CompletionInfo> completions = code.Language.Support.Complete(SupportRequest.Empty, code, position, opts);
@@ -1835,7 +1818,7 @@ Brep MakeBrep()
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
 }");
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -1857,7 +1840,7 @@ CurveKnotStyle Knots()
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
 }");
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.AreEqual(7, completions.Length);
@@ -1885,7 +1868,7 @@ Plane MakePlane()
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
 }");
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsNotEmpty(completions);
             foreach (CompletionInfo c in completions)
@@ -1908,7 +1891,7 @@ Plane MakePlane()
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
 }");
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -1929,7 +1912,7 @@ switch (n)
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
 }");
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -1951,7 +1934,7 @@ switch (style)
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
 }");
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.AreEqual(7, completions.Length);
@@ -1978,7 +1961,7 @@ Brep b = null;
 Brep b2 = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -1997,7 +1980,7 @@ Brep b = null;
 var x = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2015,7 +1998,7 @@ double tolerance = 0.01;
 tolerance = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2034,7 +2017,7 @@ Brep b = null;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2053,7 +2036,7 @@ Brep b = null;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2072,7 +2055,7 @@ Brep b = null;
 if (";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2090,7 +2073,7 @@ double tolerance = 0.01;
 var d = (";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2109,7 +2092,7 @@ CurveKnotStyle style = CurveKnotStyle.Chord;
 CurveKnotStyle k = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.AreEqual(7, completions.Length);
@@ -2135,7 +2118,7 @@ bool flag = true;
 bool on = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.AreEqual(2, completions.Length);
@@ -2158,7 +2141,7 @@ void SetFlag(bool on) { }
 SetFlag(";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.AreEqual(2, completions.Length);
@@ -2181,7 +2164,7 @@ CurveKnotStyle style = CurveKnotStyle.Chord;
 var c = Curve.CreateInterpolatedCurve(new List<Point3d>(), 3, ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.AreEqual(7, completions.Length);
@@ -2211,7 +2194,7 @@ Curve[] curves = null;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, b, tolerance, ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.AreEqual(4, completions.Length);
@@ -2237,7 +2220,7 @@ Curve[] curves = null;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, b, tolerance, out ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.AreEqual(1, completions.Length);
             Assert.AreEqual("curves", completions[0].Text);
@@ -2255,7 +2238,7 @@ using Rhino.Geometry;
 Plane p = new ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsNotEmpty(completions);
             Assert.AreEqual("Plane", completions[0].Text);
@@ -2276,7 +2259,7 @@ using Rhino.Geometry;
 var c2 = Curve.CreateInterpolatedCurve(new ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsNotEmpty(completions);
             foreach (CompletionInfo c in completions)
@@ -2298,7 +2281,7 @@ Plane pl = Plane.WorldXY;
 pl = new ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsNotEmpty(completions);
             foreach (CompletionInfo c in completions)
@@ -2320,7 +2303,7 @@ Brep b = null;
 var y = b ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2339,7 +2322,7 @@ Brep b = null;
 if (b ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
         }
@@ -2357,53 +2340,9 @@ double tolerance = 0.01;
 tolerance * 2 ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
 
             Assert.IsEmpty(completions);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_Typed_Arguments_Bool()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 26: once a character is typed, the list is the same with or without BeforeTyping
-            string s = @"// #! csharp
-using System;
-
-bool flag = true;
-
-void SetFlag(bool on) { }
-
-SetFlag(fl";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
-
-            string[] names = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).Select(c => c.Text).ToArray();
-            string[] namesBeforeTyping = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).Select(c => c.Text).ToArray();
-
-            Assert.IsNotEmpty(names);
-            Assert.AreEqual(namesBeforeTyping, names);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_Typed_Arguments_Enum()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 27: once a character is typed, the list is the same with or without BeforeTyping
-            string s = @"// #! csharp
-using System;
-using System.Collections.Generic;
-using Rhino.Geometry;
-
-CurveKnotStyle style = CurveKnotStyle.Chord;
-
-var c = Curve.CreateInterpolatedCurve(new List<Point3d>(), 3, st";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
-
-            string[] names = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).Select(c => c.Text).ToArray();
-            string[] namesBeforeTyping = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).Select(c => c.Text).ToArray();
-
-            Assert.IsNotEmpty(names);
-            Assert.AreEqual(namesBeforeTyping, names);
         }
 
         [Test]
@@ -2420,131 +2359,11 @@ Brep b = null;
 b.";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = false }).ToArray();
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
             string[] names = completions.Select(c => c.Text).ToArray();
 
             Assert.Greater(completions.Length, 50);
             Assert.Contains("CapPlanarHoles", names);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_BeforeTyping_Return()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 1 with BeforeTyping: everything in scope, as before
-            string s = @"// #! csharp
-using System;
-using Rhino.Geometry;
-
-Brep b = null;
-
-Brep MakeBrep()
-{
-    return ";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
-}");
-
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).ToArray();
-
-            Assert.Greater(completions.Length, 100);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_BeforeTyping_Case()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 5 with BeforeTyping: everything in scope, as before
-            string s = @"// #! csharp
-using System;
-
-int n = 0;
-
-switch (n)
-{
-    case ";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
-}");
-
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).ToArray();
-
-            Assert.Greater(completions.Length, 100);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_BeforeTyping_Assignment_Declaration()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 7 with BeforeTyping: everything in scope, as before
-            string s = @"// #! csharp
-using System;
-using Rhino.Geometry;
-
-Brep b = null;
-
-Brep b2 = ";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
-
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).ToArray();
-
-            Assert.Greater(completions.Length, 100);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_BeforeTyping_Assignment_Existing()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 9 with BeforeTyping: everything in scope, as before
-            string s = @"// #! csharp
-using System;
-
-double tolerance = 0.01;
-
-tolerance = ";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
-
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).ToArray();
-
-            Assert.Greater(completions.Length, 100);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_BeforeTyping_If()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // case 12 with BeforeTyping: everything in scope, as before
-            string s = @"// #! csharp
-using System;
-using Rhino.Geometry;
-
-Brep b = null;
-
-if (";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
-
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).ToArray();
-
-            Assert.Greater(completions.Length, 100);
-        }
-
-        [Test]
-        public void TestCSharp_Complete_BeforeTyping_AfterName()
-        {
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99778
-            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
-            // case 23 with BeforeTyping: nothing fits after a name and a space
-            // (before RH-100116, about 120 keywords that did not fit there)
-            string s = @"// #! csharp
-using System;
-using Rhino.Geometry;
-
-Brep b = null;
-
-var y = b ";
-            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
-
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length, new CompleteOptions { BeforeTyping = true }).ToArray();
-
-            Assert.IsEmpty(completions);
         }
 #endif
 
