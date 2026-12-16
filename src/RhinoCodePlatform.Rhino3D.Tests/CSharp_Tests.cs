@@ -1797,7 +1797,6 @@ import os
             return completions.Order(new CompletionInfoComparer());
         }
 
-#if RC8_38
         // NOTE:
         // RH-99778: completion right after a space, '(' or ',' with nothing typed yet.
         // each test below is a case of the RH-99778 manual test, with its number and expected result.
@@ -2365,7 +2364,6 @@ b.";
             Assert.Greater(completions.Length, 50);
             Assert.Contains("CapPlanarHoles", names);
         }
-#endif
 
         static IEnumerable<SignatureInfo> CompleteSignatureAtPosition(Code code, int position, CompleteSignatureOptions? options = default)
         {
