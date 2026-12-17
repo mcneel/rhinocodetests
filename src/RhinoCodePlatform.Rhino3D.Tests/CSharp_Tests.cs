@@ -1789,7 +1789,7 @@ import os
             CompleteOptions opts = options ?? CompleteOptions.Empty;
 
             code.Language.Support.BeginSupport(code);
-            IEnumerable<CompletionInfo> completions = code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, position, opts);
+            IEnumerable<CompletionInfo> completions = code.Language.Support.Complete(SupportRequest.Empty(), code, position, opts);
             code.Language.Support.EndSupport(code);
 
             // NOTE:
@@ -2368,7 +2368,7 @@ b.";
         static IEnumerable<SignatureInfo> CompleteSignatureAtPosition(Code code, int position, CompleteSignatureOptions? options = default)
         {
             code.Language.Support.BeginSupport(code);
-            IEnumerable<SignatureInfo> completions = code.Language.Support.CompleteSignature(SupportRequest.FromCurrentSynchronizationContext(), code, position, options ?? CompleteSignatureOptions.Empty);
+            IEnumerable<SignatureInfo> completions = code.Language.Support.CompleteSignature(SupportRequest.Empty(), code, position, options ?? CompleteSignatureOptions.Empty);
             code.Language.Support.EndSupport(code);
             return completions;
         }
@@ -2445,11 +2445,11 @@ unsafe
             support.BeginSupport(code);
             try
             {
-                Assert.IsNotEmpty(support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, s.Length, CompleteOptions.Empty));
+                Assert.IsNotEmpty(support.Complete(SupportRequest.Empty(), code, s.Length, CompleteOptions.Empty));
 
                 Assert.True(code.TryDiagnose(new DiagnoseOptions { Errors = true }, out IEnumerable<Diagnostic> _));
 
-                Assert.IsNotEmpty(support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, s.Length, CompleteOptions.Empty));
+                Assert.IsNotEmpty(support.Complete(SupportRequest.Empty(), code, s.Length, CompleteOptions.Empty));
             }
             finally
             {
@@ -10627,7 +10627,7 @@ int x = 42;
 ");
 
             code.Language.Support.BeginSupport(code);
-            string result = code.Language.Support.Format(SupportRequest.FromCurrentSynchronizationContext(), code, FormatOptions.Empty);
+            string result = code.Language.Support.Format(SupportRequest.Empty(), code, FormatOptions.Empty);
             code.Language.Support.EndSupport(code);
 
             // unset IndentWithSpaces must fall back to spaces like every other
@@ -10651,7 +10651,7 @@ int x = 42;
 ");
 
             code.Language.Support.BeginSupport(code);
-            string result = code.Language.Support.Format(SupportRequest.FromCurrentSynchronizationContext(), code, new FormatOptions { IndentWithSpaces = false });
+            string result = code.Language.Support.Format(SupportRequest.Empty(), code, new FormatOptions { IndentWithSpaces = false });
             code.Language.Support.EndSupport(code);
 
             StringAssert.Contains("\tpublic void Run()", result);
