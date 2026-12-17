@@ -163,7 +163,7 @@ rs.");
 
             string text = code.Text;
             IEnumerable<CompletionInfo> completions =
-                code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteOptions.Empty);
+                code.Language.Support.Complete(SupportRequest.Empty(), code, text.Length, CompleteOptions.Empty);
 
             CompletionInfo cinfo;
             bool result = true;
@@ -187,7 +187,7 @@ Rhino.");
 
             string text = code.Text;
             IEnumerable<CompletionInfo> completions =
-                code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteOptions.Empty);
+                code.Language.Support.Complete(SupportRequest.Empty(), code, text.Length, CompleteOptions.Empty);
 
             CompletionInfo cinfo;
             bool result = true;
@@ -211,7 +211,7 @@ os.");
 
             string text = code.Text;
             IEnumerable<CompletionInfo> completions =
-                code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteOptions.Empty);
+                code.Language.Support.Complete(SupportRequest.Empty(), code, text.Length, CompleteOptions.Empty);
 
             CompletionInfo cinfo;
             bool result = true;
@@ -235,7 +235,7 @@ op.");
 
             string text = code.Text;
             IEnumerable<CompletionInfo> completions =
-                code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteOptions.Empty);
+                code.Language.Support.Complete(SupportRequest.Empty(), code, text.Length, CompleteOptions.Empty);
 
             CompletionInfo cinfo;
             bool result = true;
@@ -258,7 +258,7 @@ import ");
 
             string text = code.Text;
             IEnumerable<CompletionInfo> completions =
-                code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteOptions.Empty);
+                code.Language.Support.Complete(SupportRequest.Empty(), code, text.Length, CompleteOptions.Empty);
 
             Assert.IsNotEmpty(completions);
         }
@@ -276,7 +276,7 @@ Rhino.");
             ISupport support = code.Language.Support;
 
             string text = code.Text;
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, text.Length, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -295,10 +295,10 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 35, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 35, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -317,10 +317,10 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 35, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 35, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -341,13 +341,13 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 52, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 52, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 73, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 73, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -375,37 +375,37 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 57, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 57, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 88, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 88, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 119, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 119, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 152, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 152, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 184, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 184, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 215, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 215, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 246, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 246, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 279, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 279, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 284, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 284, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 292, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 292, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -417,7 +417,7 @@ Rhino.
 ");
 
             IEnumerable<CompletionInfo> completions =
-                code.Language.Support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 3, CompleteOptions.Empty);
+                code.Language.Support.Complete(SupportRequest.Empty(), code, 3, CompleteOptions.Empty);
 
             Assert.IsEmpty(completions);
         }
@@ -442,16 +442,16 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 106, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 106, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 117, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 117, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 125, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 125, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -470,13 +470,13 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 35, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 35, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 44, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 44, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -494,13 +494,13 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 35, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 35, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 44, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 44, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -518,13 +518,13 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 37, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 37, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 46, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 46, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -542,13 +542,13 @@ Rhino.
             IEnumerable<CompletionInfo> completions;
             ISupport support = code.Language.Support;
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 22, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 22, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 37, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 37, CompleteOptions.Empty);
             Assert.IsEmpty(completions);
 
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 46, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 46, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
         }
 
@@ -562,7 +562,7 @@ Rhino.Input.RhinoGet.GetOneObject(");
 
             string text = code.Text;
             IEnumerable<SignatureInfo> signatures =
-                code.Language.Support.CompleteSignature(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteSignatureOptions.Empty);
+                code.Language.Support.CompleteSignature(SupportRequest.Empty(), code, text.Length, CompleteSignatureOptions.Empty);
 
             Assert.AreEqual(2, signatures.Count());
 
@@ -599,7 +599,7 @@ Rhino.Input.RhinoGet.GetOneObject(prompt, ");
 
             string text = code.Text;
             IEnumerable<SignatureInfo> signatures =
-                code.Language.Support.CompleteSignature(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteSignatureOptions.Empty);
+                code.Language.Support.CompleteSignature(SupportRequest.Empty(), code, text.Length, CompleteSignatureOptions.Empty);
 
             Assert.AreEqual(2, signatures.Count());
 
@@ -978,32 +978,32 @@ RS.
             ISupport support = code.Language.Support;
 
             // os.
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 135, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 135, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
             Assert.IsTrue(completions.Any(c => c.Text == "environ"));
 
             // aa.
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 227, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 227, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
             Assert.IsTrue(completions.Any(c => c.Text == "environ"));
 
             // bb.
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 318, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 318, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
             Assert.IsTrue(completions.Any(c => c.Text == "environ"));
 
             // cc.
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 406, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 406, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
             Assert.IsTrue(completions.Any(c => c.Text == "environ"));
 
             // dd.
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 500, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 500, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
             Assert.IsTrue(completions.Any(c => c.Text == "environ"));
 
             // RS.
-            completions = support.Complete(SupportRequest.FromCurrentSynchronizationContext(), code, 509, CompleteOptions.Empty);
+            completions = support.Complete(SupportRequest.Empty(), code, 509, CompleteOptions.Empty);
             Assert.IsNotEmpty(completions);
             Assert.IsTrue(completions.Any(c => c.Text == "AddAlias"));
         }
@@ -1019,7 +1019,7 @@ Rhino.Input.RhinoGet.GetOneObject( (1,2,3), ");
 
             string text = code.Text;
             IEnumerable<SignatureInfo> signatures =
-                code.Language.Support.CompleteSignature(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteSignatureOptions.Empty);
+                code.Language.Support.CompleteSignature(SupportRequest.Empty(), code, text.Length, CompleteSignatureOptions.Empty);
 
             Assert.AreEqual(2, signatures.Count());
 
@@ -1330,7 +1330,7 @@ comps.CurveXCurve(");
 
             string text = code.Text;
             IEnumerable<SignatureInfo> signatures =
-                code.Language.Support.CompleteSignature(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteSignatureOptions.Empty);
+                code.Language.Support.CompleteSignature(SupportRequest.Empty(), code, text.Length, CompleteSignatureOptions.Empty);
 
             Assert.AreEqual(1, signatures.Count());
 
@@ -1363,7 +1363,7 @@ comps.CurveXCurve(arg,");
 
             string text = code.Text;
             IEnumerable<SignatureInfo> signatures =
-                code.Language.Support.CompleteSignature(SupportRequest.FromCurrentSynchronizationContext(), code, text.Length, CompleteSignatureOptions.Empty);
+                code.Language.Support.CompleteSignature(SupportRequest.Empty(), code, text.Length, CompleteSignatureOptions.Empty);
 
             Assert.AreEqual(1, signatures.Count());
 
