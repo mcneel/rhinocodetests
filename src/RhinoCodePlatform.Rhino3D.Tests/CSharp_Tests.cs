@@ -7045,7 +7045,7 @@ void Test() {}
 k = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 9);
 
@@ -7075,7 +7075,7 @@ using Rhino.Geometry;
 IList t = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 9);
 
@@ -7141,7 +7141,7 @@ using Rhino.Geometry;
 IList t = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 9);
 
@@ -7210,7 +7210,7 @@ using Rhino.Geometry;
 ImmutableDictionary<int, int> d = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 4);
 
@@ -7316,7 +7316,7 @@ class MyClass
     public ArcCurve M { get; set; }  = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 3);
 
@@ -7346,7 +7346,7 @@ using Rhino.Geometry;
 using(ArcCurve f = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 3);
 
@@ -7378,7 +7378,7 @@ ArcCurve m;
 m = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 1);
 
@@ -7410,7 +7410,7 @@ Rhino.Geometry.ArcCurve m;
 m = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 1);
 
@@ -7617,7 +7617,7 @@ using Rhino.Geometry;
 System.Drawing.Brush b = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             CompletionInfo c = completions.First(c => c.Text == "Brush");
             Assert.AreEqual("Brush", c.Text);
@@ -8612,7 +8612,7 @@ Brep b;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.Greater(completions.Length, 2);
 
@@ -8641,7 +8641,7 @@ Brep b;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.Greater(completions.Length, 2);
 
@@ -8671,7 +8671,7 @@ double tolerance;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, b, ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.Greater(completions.Length, 2);
 
@@ -8746,7 +8746,7 @@ double tolerance;
 var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, b, tolerance, out Curve[] curves, ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.Greater(completions.Length, 1);
 
@@ -8932,7 +8932,7 @@ using Eto.Drawing;
 Color c = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.Greater(completions.Length, 4);
 
@@ -9022,7 +9022,7 @@ class D : Rhino.Input.Custom.GetString
         return ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 1);
 
@@ -9050,7 +9050,7 @@ class D : Rhino.Input.Custom.GetString
         return ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 4);
 
@@ -9090,7 +9090,7 @@ Brep LocalFunc()
     return ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
 
             Assert.GreaterOrEqual(completions.Length, 4);
 
@@ -10009,7 +10009,7 @@ var gp = new GetPoint();
 GetResult r = ";
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
 
-            CompletionInfo[] completions = CompleteAtPosition(code, s.Length)
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length)
                                           .ToArray();
 
             Assert.That(completions.Length, Is.Not.Zero);
