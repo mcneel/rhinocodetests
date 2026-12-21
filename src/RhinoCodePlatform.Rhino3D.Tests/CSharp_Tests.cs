@@ -1797,6 +1797,19 @@ import os
             return completions.Order(new CompletionInfoComparer());
         }
 
+        // completions as Ctrl+Space asks for them, with nothing held back
+        static IEnumerable<CompletionInfo> CompleteExhaustiveAtPosition(Code code, int position)
+        {
+            SupportRequest request = SupportRequest.Empty();
+            request.Options.Set("csharp.completion.exhaustive");
+
+            code.Language.Support.BeginSupport(code);
+            IEnumerable<CompletionInfo> completions = code.Language.Support.Complete(request, code, position, CompleteOptions.Empty);
+            code.Language.Support.EndSupport(code);
+
+            return completions.Order(new CompletionInfoComparer());
+        }
+
         // NOTE:
         // RH-99778: completion right after a space, '(' or ',' with nothing typed yet.
         // each test below is a case of the RH-99778 manual test, with its number and expected result.
@@ -7415,6 +7428,149 @@ m = ";
             c = completions[2];
             Assert.AreEqual("default", c.Text);
             Assert.AreEqual(CompletionKind.Keyword, c.Kind);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Assignment_Existing_Array()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-101322
+            // the array type of an existing name is not found by name, and threw
+            string s = @"// #! csharp
+using System;
+
+int[] a = { 1 };
+int[] b = { 2 };
+
+a = ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.Contains("b", names);
+            Assert.IsFalse(names.Contains("a"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Assignment_Existing_Nullable()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-101322
+            string s = @"// #! csharp
+using System;
+
+int? n = null;
+int? m = 1;
+
+n = ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.Contains("m", names);
+            Assert.IsFalse(names.Contains("n"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Assignment_Existing_ScriptType()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-101322
+            // a type declared in the script is written out as global::Foo, which is not found by name
+            string s = @"// #! csharp
+using System;
+
+Foo f = new Foo();
+Foo g = null;
+
+f = ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"
+
+class Foo { }
+");
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.Contains("g", names);
+            Assert.IsFalse(names.Contains("f"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Assignment_Existing_NoUsing()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-101322
+            // without 'using System', double is not found as Double by name
+            string s = @"// #! csharp
+double d = 0;
+double e = 1;
+
+d = ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.Contains("e", names);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Assignment_Existing_Bool()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-101322
+            // nothing typed after an existing bool: true and false only
+            string s = @"// #! csharp
+using System;
+
+bool flag = true;
+
+flag = ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.AreEqual(2, names.Length);
+            Assert.Contains("true", names);
+            Assert.Contains("false", names);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Assignment_Existing_New()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
+            // after "new" on an existing name, the types that fit its type, as for a declaration
+            string s = @"// #! csharp
+using System;
+using Rhino.Geometry;
+
+Curve c = null;
+
+c = new ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+            string[] names = completions.Select(c => c.Text).ToArray();
+
+            Assert.Contains("NurbsCurve", names);
+            Assert.Contains("LineCurve", names);
+            Assert.IsFalse(names.Contains("Curve"));
+            Assert.IsFalse(names.Contains("Brep"));
+            Assert.IsFalse(names.Contains("Plane"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Assignment_Existing_New_First()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-100116
+            // the existing name's own type comes first
+            string s = @"// #! csharp
+using System;
+using Rhino.Geometry;
+
+Plane pl = Plane.WorldXY;
+
+pl = new ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+
+            Assert.IsNotEmpty(completions);
+            Assert.AreEqual("Plane", completions[0].Text);
         }
 
         [Test]
