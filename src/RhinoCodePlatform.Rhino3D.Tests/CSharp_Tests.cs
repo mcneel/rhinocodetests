@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Collections.Concurrent;
 
 using NUnit.Framework;
+using TestCaseAttribute = NUnit.Framework.TestCaseAttribute;
 using NUnit.Framework.Internal;
 
 using Rhino;
