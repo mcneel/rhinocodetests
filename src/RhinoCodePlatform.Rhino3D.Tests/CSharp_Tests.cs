@@ -10010,6 +10010,80 @@ CurveKnotStyle k = ";
         }
 
         [Test]
+        public void TestCSharp_Hover_Summary()
+        {
+            string s = @"// #! csharp
+Tool.Ma";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"ke();
+
+class Tool
+{
+    /// <summary>Makes a box.</summary>
+    public static void Make() {}
+}
+");
+
+            string[] hovers = HoverAtPosition(code, s.Length);
+
+            Assert.AreEqual(2, hovers.Length);
+            Assert.That(hovers[0], Does.Contain("Make()"));
+            Assert.AreEqual("Makes a box.", hovers[1]);
+        }
+
+        [Test]
+        public void TestCSharp_Hover_Summary_DotNet()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99781
+            string s = @"// #! csharp
+System.Math.Sq";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "rt(4);" + Environment.NewLine);
+
+            string[] hovers = HoverAtPosition(code, s.Length);
+
+            Assert.That(hovers.Last(), Does.Contain("square root"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Members_NoDuplicates()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99779
+            // the method and the extension with the same name are one item
+            string s = @"// #! csharp
+using System.Collections.Generic;
+
+List<int> list = new List<int>();
+list.";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.AreEqual(1, names.Count(n => n == "AsReadOnly"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Signature_Closes()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99780
+            string s = @"// #! csharp
+System.Math.Abs(1";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + ");" + Environment.NewLine);
+
+            Assert.IsNotEmpty(CompleteSignatureAtPosition(code, s.Length));
+            // right after ')'
+            Assert.IsEmpty(CompleteSignatureAtPosition(code, s.Length + 1));
+        }
+
+        static string[] HoverAtPosition(Code code, int position)
+        {
+            code.Language.Support.BeginSupport(code);
+            string[] hovers = code.Language.Support.Hover(SupportRequest.Empty(), code, position, HoverOptions.Empty)
+                                                   .Select(h => h.Text)
+                                                   .ToArray();
+            code.Language.Support.EndSupport(code);
+            return hovers;
+        }
+
+        [Test]
         public void TestCSharp_Complete_Generic_Close()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-96978
