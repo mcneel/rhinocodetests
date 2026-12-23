@@ -10000,6 +10000,36 @@ CurveKnotStyle k = ";
             Assert.That(docs.Detail, Does.Contain("Chord"));
         }
 
+        [TestCase("var b = new System.Text.StringBuilder() { ", "Capacity =", CompletionKind.Property, "Capacity")]
+        [TestCase("class A { public override ", "ToString()", CompletionKind.Method, "ToString()")]
+        public void TestCSharp_CompleteDocs_Member(string s, string text, CompletionKind kind, string expected)
+        {
+            CompletionDocs docs = CompleteDocs("// #! csharp\n" + s, new CompletionInfo(text, CompletionDocs.Empty, text, text, kind));
+
+            Assert.That(docs.Detail, Does.Contain(expected));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Generic_Close()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-96978
+            // typing '>' does not open a list
+            string s = "// #! csharp\nusing System.Collections.Generic;\nList<int>";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            Assert.IsEmpty(CompleteAtPosition(code, s.Length));
+        }
+
+        // Ctrl+Space also works in an empty script and right after '>'
+        [TestCase("")]
+        [TestCase("int a = 1;\nbool b = a >")]
+        public void TestCSharp_Complete_Exhaustive_NotEmpty(string s)
+        {
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
+
+            Assert.IsNotEmpty(CompleteExhaustiveAtPosition(code, s.Length));
+        }
+
         static CompletionDocs CompleteDocs(string s, CompletionInfo completion)
         {
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
