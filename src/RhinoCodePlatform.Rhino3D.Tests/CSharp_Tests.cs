@@ -8862,6 +8862,54 @@ Test(true)";
             Assert.IsEmpty(completions);
         }
 
+        // a call over several lines completes as it does on one line (RH-99778):
+        // with nothing typed, only the values of an enum or bool parameter
+        [TestCase("Test(1,\n    CurveKnotStyle.Chord, ", ");", "true", 2)]
+        [TestCase("Test(\n    1, ", ");", "CurveKnotStyle.Chord", 7)]
+        [TestCase("Test(1,\n    ", ");", "CurveKnotStyle.Chord", 7)]
+        [TestCase("Test(1,\n    ", ",\n    true);", "CurveKnotStyle.Chord", 7)]
+        [TestCase("Test(\n    ", ");", null, 0)]
+        [TestCase("if (flag\n    && ", ") {}", null, 0)]
+        public void TestCSharp_Complete_NothingTyped_Multiline(string before, string after, string expected, int count)
+        {
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+bool flag = true;
+
+void Test(int n, CurveKnotStyle style, bool on) {}
+
+" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.AreEqual(count, names.Length);
+            if (expected != null)
+                Assert.Contains(expected, names);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Multiline()
+        {
+            // Ctrl+Space on a later line of a call puts what fits its parameter first
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+int count = 1;
+
+void Test(bool on, int n) {}
+
+Test(true,
+    ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "count);" + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.IsNotEmpty(names);
+            Assert.AreEqual("count", names[0]);
+        }
+
         [Test]
         public void TestCSharp_Complete_Arguments_TrueFalse_On_Bool()
         {
