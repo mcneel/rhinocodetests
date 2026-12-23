@@ -9972,6 +9972,21 @@ Curve c = fir";
             Assert.IsEmpty(CompleteAtPosition(code, s.Length));
         }
 
+        [TestCase("System.Drawing")]
+        [TestCase("Eto.Drawing")]
+        public void TestCSharp_CompleteDocs_SameName(string ns)
+        {
+            // each of two types with the same name gets its own docs
+            string s = @"// #! csharp
+using System.Drawing;
+using Eto.Drawing;
+
+";
+            CompletionDocs docs = CompleteDocs(s, new CompletionInfo("Color", new CompletionDocs(string.Empty, ns), "Color", "Color", CompletionKind.Struct));
+
+            Assert.That(docs.Detail, Does.Contain(ns + ".Color"));
+        }
+
         [Test]
         public void TestCSharp_CompleteDocs_EnumValue()
         {
