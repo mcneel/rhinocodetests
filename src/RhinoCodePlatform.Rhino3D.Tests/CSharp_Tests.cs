@@ -8766,6 +8766,103 @@ var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, b, tolerance, out Curv
         }
 
         [Test]
+        public void TestCSharp_Complete_Arguments_Caret_First()
+        {
+            // the caret is back in the first argument of a finished call:
+            // its parameter counts, not the last one
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+int count = 1;
+
+void Test(int n, double d, CurveKnotStyle style) {}
+
+Test(";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "count, 1.0, CurveKnotStyle.Chord);" + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.IsNotEmpty(names);
+            Assert.AreEqual("count", names[0]);
+            Assert.IsFalse(names.Contains("CurveKnotStyle.Chord"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Caret_Middle()
+        {
+            // nothing typed yet in the second of three arguments: the values of its enum
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+void Test(int n, CurveKnotStyle style, bool flag) {}
+
+Test(1, ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + ", true);" + Environment.NewLine);
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.Contains("CurveKnotStyle.Chord", names);
+            Assert.IsFalse(names.Contains("true"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Compiles()
+        {
+            // a call that already compiles gave nothing
+            string s = @"// #! csharp
+using System;
+
+double x = 4;
+
+Math.Sqrt(";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "x);" + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.IsNotEmpty(names);
+            Assert.AreEqual("x", names[0]);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Compiles_OtherOverload()
+        {
+            // Test() compiles, but its other overload takes a bool
+            string s = @"// #! csharp
+class Foo
+{
+    public static void Test() {}
+    public static void Test(bool flag) {}
+
+    void Run()
+    {
+        Test(";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @");
+    }
+}");
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.AreEqual(2, names.Length);
+            Assert.Contains("true", names);
+            Assert.Contains("false", names);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_AfterCall()
+        {
+            // the caret has left the call, so no arguments are offered
+            string s = @"// #! csharp
+void Test(bool flag) {}
+
+Test(true)";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + ";" + Environment.NewLine);
+
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
+
+            Assert.IsEmpty(completions);
+        }
+
+        [Test]
         public void TestCSharp_Complete_Arguments_TrueFalse_On_Bool()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86659
@@ -10053,6 +10150,27 @@ Rhino.Geometry.Intersect.Intersection.BrepBrep(new Cylinder(), new Circle()";
 
             SignatureInfo c = signatures.FirstOrDefault(c => c.Text.StartsWith("bool BrepBrep("));
             Assert.NotNull(c);
+        }
+
+        // the marked parameter is the one at the caret, also in a finished call
+        [TestCase("Test(", "1, 2.0, true);", 0)]
+        [TestCase("Test(1", ", 2.0, true);", 0)]
+        [TestCase("Test(1, ", "2.0, true);", 1)]
+        [TestCase("Test(1, 2.0, ", "true);", 2)]
+        [TestCase("new System.Text.StringBuilder(", "\"a\", 16);", 0)]
+        [TestCase("new System.Text.StringBuilder(\"a\", ", "16);", 1)]
+        public void TestCSharp_Complete_Signature_Caret(string before, string after, int expected)
+        {
+            string s = @"// #! csharp
+void Test(int n, double d, bool flag) {}
+
+" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            SignatureInfo[] signatures = CompleteSignatureAtPosition(code, s.Length).ToArray();
+
+            Assert.IsNotEmpty(signatures);
+            Assert.AreEqual(expected, signatures[0].ParameterIndex);
         }
 
         static IEnumerable<TestCaseData> TestCSharpEnvironmentExit()
