@@ -9927,6 +9927,75 @@ var m = new Test(";
         }
 
         [Test]
+        public void TestCSharp_Load_Completion_AtEnd()
+        {
+            // the script's own text must not follow the caret a second time
+            Assert.True(TryGetTestFile(@"cs\load\space.cs", out string fpath));
+
+            string s = @"
+// csharp
+#load """ + fpath + @"""
+
+using Rhino.Geometry;
+
+Curve first = null;
+Curve c = fir";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
+
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+
+            Assert.AreEqual(1, completions.Count(c => c.Text == "first"));
+        }
+
+        // '#' is a directive only as the first thing on its line
+        [TestCase("var hex = \"#", "\";")]
+        [TestCase("// item #", "")]
+        public void TestCSharp_Complete_Directive_NotFirst(string before, string after)
+        {
+            string s = "// #! csharp\n" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            Assert.IsEmpty(CompleteAtPosition(code, s.Length));
+        }
+
+        // nothing is offered while a new name is typed
+        [TestCase("class Are", " {}")]
+        [TestCase("enum Are", " {}")]
+        [TestCase("void Are", "() {}")]
+        [TestCase("class A { double Are", " { get; set; } }")]
+        [TestCase("class A { void Are", "() {} }")]
+        public void TestCSharp_Complete_DeclaringName(string before, string after)
+        {
+            string s = "// #! csharp\n" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            Assert.IsEmpty(CompleteAtPosition(code, s.Length));
+        }
+
+        [Test]
+        public void TestCSharp_CompleteDocs_EnumValue()
+        {
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+CurveKnotStyle k = ";
+            const string VALUE = "CurveKnotStyle.Chord";
+            CompletionDocs docs = CompleteDocs(s, new CompletionInfo(VALUE, CompletionDocs.Empty, VALUE, VALUE, CompletionKind.EnumMember));
+
+            Assert.That(docs.Detail, Does.Contain("Chord"));
+        }
+
+        static CompletionDocs CompleteDocs(string s, CompletionInfo completion)
+        {
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            code.Language.Support.BeginSupport(code);
+            CompletionDocs docs = code.Language.Support.CompleteDocs(SupportRequest.Empty(), code, s.Length, completion, CompleteOptions.Empty);
+            code.Language.Support.EndSupport(code);
+            return docs;
+        }
+
+        [Test]
         public void TestCSharp_Complete_Before_Refernce()
         {
             string s = @"
