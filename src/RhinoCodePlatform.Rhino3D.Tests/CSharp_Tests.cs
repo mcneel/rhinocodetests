@@ -8766,6 +8766,151 @@ var v = Rhino.Geometry.Intersect.Intersection.BrepBrep(b, b, tolerance, out Curv
         }
 
         [Test]
+        public void TestCSharp_Complete_Arguments_Caret_First()
+        {
+            // the caret is back in the first argument of a finished call:
+            // its parameter counts, not the last one
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+int count = 1;
+
+void Test(int n, double d, CurveKnotStyle style) {}
+
+Test(";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "count, 1.0, CurveKnotStyle.Chord);" + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.IsNotEmpty(names);
+            Assert.AreEqual("count", names[0]);
+            Assert.IsFalse(names.Contains("CurveKnotStyle.Chord"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Caret_Middle()
+        {
+            // nothing typed yet in the second of three arguments: the values of its enum
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+void Test(int n, CurveKnotStyle style, bool flag) {}
+
+Test(1, ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + ", true);" + Environment.NewLine);
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.Contains("CurveKnotStyle.Chord", names);
+            Assert.IsFalse(names.Contains("true"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Compiles()
+        {
+            // a call that already compiles gave nothing
+            string s = @"// #! csharp
+using System;
+
+double x = 4;
+
+Math.Sqrt(";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "x);" + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.IsNotEmpty(names);
+            Assert.AreEqual("x", names[0]);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Compiles_OtherOverload()
+        {
+            // Test() compiles, but its other overload takes a bool
+            string s = @"// #! csharp
+class Foo
+{
+    public static void Test() {}
+    public static void Test(bool flag) {}
+
+    void Run()
+    {
+        Test(";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @");
+    }
+}");
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.AreEqual(2, names.Length);
+            Assert.Contains("true", names);
+            Assert.Contains("false", names);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_AfterCall()
+        {
+            // the caret has left the call, so no arguments are offered
+            string s = @"// #! csharp
+void Test(bool flag) {}
+
+Test(true)";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + ";" + Environment.NewLine);
+
+            CompletionInfo[] completions = CompleteExhaustiveAtPosition(code, s.Length).ToArray();
+
+            Assert.IsEmpty(completions);
+        }
+
+        // a call over several lines completes as it does on one line (RH-99778):
+        // with nothing typed, only the values of an enum or bool parameter
+        [TestCase("Test(1,\n    CurveKnotStyle.Chord, ", ");", "true", 2)]
+        [TestCase("Test(\n    1, ", ");", "CurveKnotStyle.Chord", 7)]
+        [TestCase("Test(1,\n    ", ");", "CurveKnotStyle.Chord", 7)]
+        [TestCase("Test(1,\n    ", ",\n    true);", "CurveKnotStyle.Chord", 7)]
+        [TestCase("Test(\n    ", ");", null, 0)]
+        [TestCase("if (flag\n    && ", ") {}", null, 0)]
+        public void TestCSharp_Complete_NothingTyped_Multiline(string before, string after, string expected, int count)
+        {
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+bool flag = true;
+
+void Test(int n, CurveKnotStyle style, bool on) {}
+
+" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.AreEqual(count, names.Length);
+            if (expected != null)
+                Assert.Contains(expected, names);
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Arguments_Multiline()
+        {
+            // Ctrl+Space on a later line of a call puts what fits its parameter first
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+int count = 1;
+
+void Test(bool on, int n) {}
+
+Test(true,
+    ";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "count);" + Environment.NewLine);
+
+            string[] names = CompleteExhaustiveAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.IsNotEmpty(names);
+            Assert.AreEqual("count", names[0]);
+        }
+
+        [Test]
         public void TestCSharp_Complete_Arguments_TrueFalse_On_Bool()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86659
@@ -9782,6 +9927,194 @@ var m = new Test(";
         }
 
         [Test]
+        public void TestCSharp_Load_Completion_AtEnd()
+        {
+            // the script's own text must not follow the caret a second time
+            Assert.True(TryGetTestFile(@"cs\load\space.cs", out string fpath));
+
+            string s = @"
+// csharp
+#load """ + fpath + @"""
+
+using Rhino.Geometry;
+
+Curve first = null;
+Curve c = fir";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
+
+            CompletionInfo[] completions = CompleteAtPosition(code, s.Length).ToArray();
+
+            Assert.AreEqual(1, completions.Count(c => c.Text == "first"));
+        }
+
+        // '#' is a directive only as the first thing on its line
+        [TestCase("var hex = \"#", "\";")]
+        [TestCase("// item #", "")]
+        public void TestCSharp_Complete_Directive_NotFirst(string before, string after)
+        {
+            string s = "// #! csharp\n" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            Assert.IsEmpty(CompleteAtPosition(code, s.Length));
+        }
+
+        // nothing is offered while a new name is typed
+        [TestCase("class Are", " {}")]
+        [TestCase("enum Are", " {}")]
+        [TestCase("void Are", "() {}")]
+        [TestCase("class A { double Are", " { get; set; } }")]
+        [TestCase("class A { void Are", "() {} }")]
+        public void TestCSharp_Complete_DeclaringName(string before, string after)
+        {
+            string s = "// #! csharp\n" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            Assert.IsEmpty(CompleteAtPosition(code, s.Length));
+        }
+
+        [TestCase("System.Drawing")]
+        [TestCase("Eto.Drawing")]
+        public void TestCSharp_CompleteDocs_SameName(string ns)
+        {
+            // each of two types with the same name gets its own docs
+            string s = @"// #! csharp
+using System.Drawing;
+using Eto.Drawing;
+
+";
+            CompletionDocs docs = CompleteDocs(s, new CompletionInfo("Color", new CompletionDocs(string.Empty, ns), "Color", "Color", CompletionKind.Struct));
+
+            Assert.That(docs.Detail, Does.Contain(ns + ".Color"));
+        }
+
+        [Test]
+        public void TestCSharp_CompleteDocs_EnumValue()
+        {
+            string s = @"// #! csharp
+using Rhino.Geometry;
+
+CurveKnotStyle k = ";
+            const string VALUE = "CurveKnotStyle.Chord";
+            CompletionDocs docs = CompleteDocs(s, new CompletionInfo(VALUE, CompletionDocs.Empty, VALUE, VALUE, CompletionKind.EnumMember));
+
+            Assert.That(docs.Detail, Does.Contain("Chord"));
+        }
+
+        [TestCase("var b = new System.Text.StringBuilder() { ", "Capacity =", CompletionKind.Property, "Capacity")]
+        [TestCase("class A { public override ", "ToString()", CompletionKind.Method, "ToString()")]
+        public void TestCSharp_CompleteDocs_Member(string s, string text, CompletionKind kind, string expected)
+        {
+            CompletionDocs docs = CompleteDocs("// #! csharp\n" + s, new CompletionInfo(text, CompletionDocs.Empty, text, text, kind));
+
+            Assert.That(docs.Detail, Does.Contain(expected));
+        }
+
+        [Test]
+        public void TestCSharp_Hover_Summary()
+        {
+            string s = @"// #! csharp
+Tool.Ma";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + @"ke();
+
+class Tool
+{
+    /// <summary>Makes a box.</summary>
+    public static void Make() {}
+}
+");
+
+            string[] hovers = HoverAtPosition(code, s.Length);
+
+            Assert.AreEqual(2, hovers.Length);
+            Assert.That(hovers[0], Does.Contain("Make()"));
+            Assert.AreEqual("Makes a box.", hovers[1]);
+        }
+
+        [Test]
+        public void TestCSharp_Hover_Summary_DotNet()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99781
+            string s = @"// #! csharp
+System.Math.Sq";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + "rt(4);" + Environment.NewLine);
+
+            string[] hovers = HoverAtPosition(code, s.Length);
+
+            Assert.That(hovers.Last(), Does.Contain("square root"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Members_NoDuplicates()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99779
+            // the method and the extension with the same name are one item
+            string s = @"// #! csharp
+using System.Collections.Generic;
+
+List<int> list = new List<int>();
+list.";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            string[] names = CompleteAtPosition(code, s.Length).Select(c => c.Text).ToArray();
+
+            Assert.AreEqual(1, names.Count(n => n == "AsReadOnly"));
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Signature_Closes()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-99780
+            string s = @"// #! csharp
+System.Math.Abs(1";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + ");" + Environment.NewLine);
+
+            Assert.IsNotEmpty(CompleteSignatureAtPosition(code, s.Length));
+            // right after ')'
+            Assert.IsEmpty(CompleteSignatureAtPosition(code, s.Length + 1));
+        }
+
+        static string[] HoverAtPosition(Code code, int position)
+        {
+            code.Language.Support.BeginSupport(code);
+            string[] hovers = code.Language.Support.Hover(SupportRequest.Empty(), code, position, HoverOptions.Empty)
+                                                   .Select(h => h.Text)
+                                                   .ToArray();
+            code.Language.Support.EndSupport(code);
+            return hovers;
+        }
+
+        [Test]
+        public void TestCSharp_Complete_Generic_Close()
+        {
+            // https://mcneel.myjetbrains.com/youtrack/issue/RH-96978
+            // typing '>' does not open a list
+            string s = "// #! csharp\nusing System.Collections.Generic;\nList<int>";
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            Assert.IsEmpty(CompleteAtPosition(code, s.Length));
+        }
+
+        // Ctrl+Space also works in an empty script and right after '>'
+        [TestCase("")]
+        [TestCase("int a = 1;\nbool b = a >")]
+        public void TestCSharp_Complete_Exhaustive_NotEmpty(string s)
+        {
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s);
+
+            Assert.IsNotEmpty(CompleteExhaustiveAtPosition(code, s.Length));
+        }
+
+        static CompletionDocs CompleteDocs(string s, CompletionInfo completion)
+        {
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + Environment.NewLine);
+
+            code.Language.Support.BeginSupport(code);
+            CompletionDocs docs = code.Language.Support.CompleteDocs(SupportRequest.Empty(), code, s.Length, completion, CompleteOptions.Empty);
+            code.Language.Support.EndSupport(code);
+            return docs;
+        }
+
+        [Test]
         public void TestCSharp_Complete_Before_Refernce()
         {
             string s = @"
@@ -10053,6 +10386,27 @@ Rhino.Geometry.Intersect.Intersection.BrepBrep(new Cylinder(), new Circle()";
 
             SignatureInfo c = signatures.FirstOrDefault(c => c.Text.StartsWith("bool BrepBrep("));
             Assert.NotNull(c);
+        }
+
+        // the marked parameter is the one at the caret, also in a finished call
+        [TestCase("Test(", "1, 2.0, true);", 0)]
+        [TestCase("Test(1", ", 2.0, true);", 0)]
+        [TestCase("Test(1, ", "2.0, true);", 1)]
+        [TestCase("Test(1, 2.0, ", "true);", 2)]
+        [TestCase("new System.Text.StringBuilder(", "\"a\", 16);", 0)]
+        [TestCase("new System.Text.StringBuilder(\"a\", ", "16);", 1)]
+        public void TestCSharp_Complete_Signature_Caret(string before, string after, int expected)
+        {
+            string s = @"// #! csharp
+void Test(int n, double d, bool flag) {}
+
+" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + after + Environment.NewLine);
+
+            SignatureInfo[] signatures = CompleteSignatureAtPosition(code, s.Length).ToArray();
+
+            Assert.IsNotEmpty(signatures);
+            Assert.AreEqual(expected, signatures[0].ParameterIndex);
         }
 
         static IEnumerable<TestCaseData> TestCSharpEnvironmentExit()
