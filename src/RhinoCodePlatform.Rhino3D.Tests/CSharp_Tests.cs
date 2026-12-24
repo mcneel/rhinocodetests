@@ -10410,6 +10410,27 @@ void Test(int n, double d, bool flag) {}
             Assert.AreEqual(expected, signatures[0].ParameterIndex);
         }
 
+        // every argument past the last parameter stays on a params parameter
+        [TestCase("Join(", "void Join(", 0)]
+        [TestCase("Join(\",\", ", "void Join(", 1)]
+        [TestCase("Join(\",\", 1, ", "void Join(", 1)]
+        [TestCase("Join(\",\", 1, 2, 3, ", "void Join(", 1)]
+        [TestCase("Pair(1, 2, ", "void Pair(", 2)]
+        public void TestCSharp_Complete_Signature_Params(string before, string signature, int expected)
+        {
+            string s = @"// #! csharp
+void Join(string separator, params int[] values) {}
+void Pair(int a, int b) {}
+
+" + before;
+            Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(s + ");" + Environment.NewLine);
+
+            SignatureInfo si = CompleteSignatureAtPosition(code, s.Length).FirstOrDefault(c => c.Text.StartsWith(signature));
+
+            Assert.NotNull(si);
+            Assert.AreEqual(expected, si.ParameterIndex);
+        }
+
         static IEnumerable<TestCaseData> TestCSharpEnvironmentExit()
         {
             string s;
