@@ -204,9 +204,11 @@ namespace RhinoCodePlatform.Rhino3D.Tests
       Assert.That(pi.Id, Is.EqualTo("Rhino.Scripting"));
       Assert.That(pi.Availability, Is.EqualTo(PackageAvailability.Available));
 
-      IPackageInfo rpi = cxn.Query(new PackageSpec[] { new("RhinoScript") }, new EnvironQueryOptions(), CancellationToken.None).FirstOrDefault();
+      // nuget.org ranking changes over time. expect one of the extended packages
+      // e.g. Rhino.Scripting.FSharp or Rhino.Scripting.QrCode, at index 1 or 2
+      IPackageInfo[] rpis = cxn.Query(new PackageSpec[] { new("RhinoScript") }, new EnvironQueryOptions(), CancellationToken.None).ToArray();
+      IPackageInfo rpi = rpis.Skip(1).Take(2).FirstOrDefault(p => p.Id.StartsWith("Rhino.Scripting."));
       Assert.NotNull(rpi);
-      Assert.That(rpi.Id, Is.EqualTo("Rhino3dm"));
       Assert.That(rpi.Availability, Is.EqualTo(PackageAvailability.AvailableOnProvider));
     }
 
