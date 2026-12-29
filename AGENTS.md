@@ -18,7 +18,7 @@ Run from the repository root.
 On Windows:
 
 ```
-dotnet test src/RhinoCodeTests.sln /tl:off -c Debug -v:normal -f net9.0-windows --filter "Name!~TestClient"
+dotnet test --project src/RhinoCodePlatform.Rhino3D.Tests/RhinoCodePlatform.Rhino3D.Tests.csproj -c Debug -v:normal -f net9.0-windows
 ```
 
 On macOS, with the .NET 10 SDK and Rhino 9 in `/Applications`. This opens a Rhino window:
