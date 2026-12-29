@@ -834,17 +834,17 @@ namespace RhinoCodePlatform.Rhino3D.Tests
             Assert.IsTrue(rui.Contains(@"<small_bitmap item_width=""16"" item_height=""16"">
       <bitmap_item guid=""62247880-9a83-4d3e-9d33-23a855f82130"" index=""0"" />
       <bitmap_item guid=""4692ab38-58f2-43ba-a630-96478067bffd"" index=""1"" />
-      <bitmap>iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAAXNSR0IArs4c6"));
+      <bitmap>iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAAXNSR0IArs4c6".ReplaceLineEndings()));
 
             Assert.IsTrue(rui.Contains(@"<normal_bitmap item_width=""24"" item_height=""24"">
       <bitmap_item guid=""62247880-9a83-4d3e-9d33-23a855f82130"" index=""0"" />
       <bitmap_item guid=""4692ab38-58f2-43ba-a630-96478067bffd"" index=""1"" />
-      <bitmap>iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAAXNSR0IArs4c6"));
+      <bitmap>iVBORw0KGgoAAAANSUhEUgAAADAAAAAYCAYAAAC8/X7cAAAAAXNSR0IArs4c6".ReplaceLineEndings()));
 
             Assert.IsTrue(rui.Contains(@"<large_bitmap item_width=""32"" item_height=""32"">
       <bitmap_item guid=""62247880-9a83-4d3e-9d33-23a855f82130"" index=""0"" />
       <bitmap_item guid=""4692ab38-58f2-43ba-a630-96478067bffd"" index=""1"" />
-      <bitmap>iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAAAXNSR0IArs4c6"));
+      <bitmap>iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAAAXNSR0IArs4c6".ReplaceLineEndings()));
 
 
             DeleteDirectory(rhprojfile, project.Settings.BuildPath);

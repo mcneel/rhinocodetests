@@ -6,6 +6,8 @@ using System.Text.RegularExpressions;
 
 using NUnit.Framework;
 
+using Rhino.Testing.Fixtures;
+
 using GH_IO.Serialization;
 
 using Rhino;
@@ -33,7 +35,7 @@ namespace RhinoCodePlatform.Rhino3D.Tests
     [TestFixture]
     public class Grasshopper1_Tests_Component : GH1ScriptFixture
     {
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ChangeLanguage()
         {
             IScriptObject script = GHP.Components.ScriptComponent.Create("Test", @"
@@ -51,7 +53,7 @@ using System;
             Assert.True(LanguageSpec.CSharp.Matches(script.LanguageSpec));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ChangeLanguage_Specific()
         {
             IScriptObject script = GHP.Components.Python3Component.Create("Test", @"
@@ -69,7 +71,7 @@ using System;
             Assert.False(LanguageSpec.CSharp.Matches(script.LanguageSpec));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ChangeLanguage_SetLanguageSpec()
         {
             IScriptObject script = GHP.Components.ScriptComponent.Create("Test", @"
@@ -82,7 +84,7 @@ import os
             Assert.AreEqual(LanguageSpec.CSharp, script.LanguageSpec);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ChangeLanguage_SetLanguageSpec_Specific()
         {
             IScriptObject script = GHP.Components.Python3Component.Create("Test", @"
@@ -93,7 +95,7 @@ import os
             Assert.Throws<GHP.Components.LanguageReadonlyException>(() => script.LanguageSpec = LanguageSpec.CSharp);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Params_CaptureOutput()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -103,7 +105,7 @@ import os
             Assert.True(component.Params.Output[0].Name == "a");
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Params_ScriptInput()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -113,7 +115,7 @@ import os
             Assert.True(component.Params.Input[0].Name == "script");
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Params_ScriptOutput()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -123,7 +125,7 @@ import os
             Assert.True(component.Params.Output[0].Name == "script");
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python3()
         {
             IScriptObject script = GHP.Components.Python3Component.Create("Test") as IScriptObject;
@@ -167,7 +169,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.True(v_param.Converter is LGH1.Converters.Point3dConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python2()
         {
             IScriptObject script = GHP.Components.IronPython2Component.Create("Test") as IScriptObject;
@@ -202,7 +204,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsTrue(input.IsOptional);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -262,7 +264,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.True(z_param.Converter is LGH1.Converters.SurfaceConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python3_Empty()
         {
             IScriptObject script = GHP.Components.Python3Component.Create("Test") as IScriptObject;
@@ -290,7 +292,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsEmpty(script.Inputs);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python2_Empty()
         {
             IScriptObject script = GHP.Components.IronPython2Component.Create("Test") as IScriptObject;
@@ -318,7 +320,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsEmpty(script.Inputs);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_Empty()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -351,7 +353,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsEmpty(script.Outputs);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_OutToRef()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -415,7 +417,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.True(a_param.Converter is LGH1.Converters.DoubleConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python3_CorrectSelf()
         {
             IScriptObject script = GHP.Components.Python3Component.Create("Test") as IScriptObject;
@@ -440,7 +442,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsTrue(script.Text.Contains("def RunScript(self)"));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python2_CorrectSelf()
         {
             IScriptObject script = GHP.Components.IronPython2Component.Create("Test") as IScriptObject;
@@ -466,7 +468,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python3_Keep_Str_Hint()
         {
             // test python parameter changes does not overwrite 'str' hint
@@ -521,7 +523,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.True(y_param.Converter is LGH1.Converters.Point3dConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python2_Keep_Str_Hint()
         {
             // test python parameter changes does not overwrite 'str' hint
@@ -571,7 +573,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.True(x_param.Converter is LGH1.Converters.PythonStringConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_Wiring()
         {
             // tests input and output wiring updates correctly when
@@ -626,7 +628,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.True(number_out.SourceCount == 0);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_DirectCast_Converter()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -677,7 +679,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.True(y_param.Converter is LGH1.Converters.CastConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_HasError()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test", @"
@@ -701,7 +703,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.True(script.HasErrors);
         }
 
-        [Test, TestCaseSource(nameof(GetTestScript), new object[] { "gh1ui", "test_notkeepingvalue_rc8.8.ghx" })]
+        [Test, InvokeOnUI, TestCaseSource(nameof(GetTestScript), new object[] { "gh1ui", "test_notkeepingvalue_rc8.8.ghx" })]
         public void TestGH1_Component_NotKeepingValue(string ghfile)
         {
             GH_Document ghdoc = Grasshopper.Instances.DocumentServer.AddDocument(ghfile, makeActive: true);
@@ -718,21 +720,21 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsFalse(assert.RuntimeMessages(GH_RuntimeMessageLevel.Error).Any());
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Python_DoesNotReset_Converter_Goo()
         {
             var converter = new LGH1.Converters.GooConverter();
             TestGH1_Component_Python_ResetConverter(converter, converter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Python_DoesNotReset_Converter_Dynamic()
         {
             var converter = new LGH1.Converters.PythonDynamicConverter();
             TestGH1_Component_Python_ResetConverter(converter, converter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Python_DoReset_Converter_Goo()
         {
             TestGH1_Component_Python_ResetConverter(new LGH1.Converters.GooConverter(),
@@ -740,14 +742,14 @@ public class Script_Instance : GH_ScriptInstance
                                                     DefaultOverrideKind.OverrideToExpected);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Python_DoesNotReset_Converter_Float()
         {
             var converter = new LGH1.Converters.PythonFloatConverter();
             TestGH1_Component_Python_ResetConverter(converter, converter, DefaultOverrideKind.NoOverride);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Python_DoesNotReset_Converter_Point3d()
         {
             var converter = new LGH1.Converters.Point3dConverter();
@@ -794,7 +796,7 @@ a = str(type(x))
             }
         }
 
-        [Test, TestCaseSource(nameof(GetTestScript), new object[] { "gh1ui", "test_plugins_package_install_progress_single_rc8.10.ghx" }),
+        [Test, InvokeOnUI, TestCaseSource(nameof(GetTestScript), new object[] { "gh1ui", "test_plugins_package_install_progress_single_rc8.10.ghx" }),
                TestCaseSource(nameof(GetTestScript), new object[] { "gh1ui", "test_plugins_package_install_progress_context_rc8.10.ghx" })]
         public void TestGH1_PublishedComponent_RestoreProgress(string ghfile)
         {
@@ -818,7 +820,7 @@ a = str(type(x))
             Assert.IsTrue(watcher.Pass);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_InputNamedOutLine()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-83087
@@ -870,7 +872,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.True(w_param.Converter is LGH1.Converters.Point3dConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python3_Multiline()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-83124
@@ -940,7 +942,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 ", EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python3_Multiline_ConvertToScriptInstance()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-83124
@@ -994,7 +996,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 ", EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsExtract()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-84020
@@ -1116,7 +1118,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsInstanceOf<GKP.Param_Leader>(param);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_Empty_WithParentsInCode()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -1156,7 +1158,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsEmpty(script.Outputs);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_Multiline()
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test") as IScriptObject;
@@ -1200,7 +1202,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual("List<int>", inputs[1].ValueType.Name);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_RunScriptIndent()
         {
             // https://github.com/mcneel/rhino/commit/1a06f12095ac2031197a3e264a0e89588e24ff39
@@ -1268,7 +1270,7 @@ public class Script_Instance : GH_ScriptInstance
 ", script.Text);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptComments_Unchanged()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1311,7 +1313,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual(EnsureCRLF(SOURCE), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptComments_TrailingComments()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1387,7 +1389,7 @@ public class Script_Instance : GH_ScriptInstance
 "), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptComments_LeadingComments()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1465,7 +1467,7 @@ public class Script_Instance : GH_ScriptInstance
 "), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptComments_LastParam()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1541,7 +1543,7 @@ public class Script_Instance : GH_ScriptInstance
 "), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptIndent_TwoSpace()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1606,7 +1608,7 @@ public class Script_Instance : GH_ScriptInstance
 "), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptIndent_Tabs()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1671,7 +1673,7 @@ public class Script_Instance : GH_ScriptInstance
 ".Replace("~", "\t")), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptIndent_NoIndent()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1737,7 +1739,7 @@ private void RunScript(
 ".Replace("~", "\t")), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_RunScriptIndent_CommentsForceMultiline()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1806,7 +1808,7 @@ public class Script_Instance : GH_ScriptInstance
 "), EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_Python3_Multiline_TwoSpaceIndent()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -1857,13 +1859,13 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 "), EnsureCRLF(script.Text));
         }
 
-        [Test, TestCaseSource(nameof(GetTestScript), new object[] { "gh1ui", "test_csharp_runScriptAsync_rc8.15.ghx" })]
+        [Test, InvokeOnUI, TestCaseSource(nameof(GetTestScript), new object[] { "gh1ui", "test_csharp_runScriptAsync_rc8.15.ghx" })]
         public void TestGH1_Component_RunScript_CSharp_Async(string ghfile)
         {
             Test_ScriptWithWait(new Uri(ghfile), 3);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_AsyncRunScript_CompileError()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-85144
@@ -1895,7 +1897,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsTrue(d.Message.Contains("Async methods cannot have ref, in or out parameters"));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsCollect_CSharp_AsyncRunScript()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-85144
@@ -1938,7 +1940,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.True(v_param.Converter is LGH1.Converters.DoubleConverter);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_AsyncRunScript()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-85144
@@ -1997,7 +1999,7 @@ public class Script_Instance : GH_ScriptInstance
 ", EnsureCRLF(script.Text));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_ParamsApply_CSharp_AsyncRunScript_CompileError()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-85144
@@ -2067,7 +2069,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsTrue(d.Message.Contains("Async methods cannot have ref, in or out parameters"));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_EmptyScriptAndParams_CSharp()
         {
             GHP.Components.CSharpComponent c = GHP.Components.CSharpComponent.Create("Test", emptyScript: true);
@@ -2078,7 +2080,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsEmpty(c.Params.Output);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_DefaultScriptAndParams_CSharp()
         {
             GHP.Components.CSharpComponent c = GHP.Components.CSharpComponent.Create("Test");
@@ -2126,7 +2128,7 @@ public class Script_Instance : GH_ScriptInstance
         a = null;
     }
 }
-", source);
+".ReplaceLineEndings(), source);
 
             Assert.AreEqual(2, c.Params.Input.Count);
             Assert.AreEqual(2, c.Params.Output.Count);
@@ -2146,7 +2148,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual("a", vp.VariableName);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_CustomScriptAndParams_CSharp()
         {
             GHP.Components.CSharpComponent c = GHP.Components.CSharpComponent.Create("Test", "using System;", emptyParams: true);
@@ -2201,7 +2203,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual("output", vp.VariableName);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_CustomScriptAndParamsFromScript_CSharp()
         {
             GHP.Components.CSharpComponent c = GHP.Components.CSharpComponent.Create("Test", @"using System;
@@ -2246,7 +2248,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual("No Type Hint", vp.TypeHints.GetSelected().TypeName);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_CustomScriptAndParamsToScript_CSharp()
         {
             // RunScript now follows script indentation: https://mcneel.myjetbrains.com/youtrack/issue/RH-94747
@@ -2335,7 +2337,7 @@ public class Script_Instance : GH_ScriptInstance
 ", EnsureCRLF(source));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_CustomScriptAndParamsToScript_Python3()
         {
             GHP.Components.Python3Component c = GHP.Components.Python3Component.Create("Test", @"import System
@@ -2400,7 +2402,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 ", EnsureCRLF(source));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_CustomScriptAndParamsToScript_Python3_MarshInputs()
         {
             GHP.Components.Python3Component c = GHP.Components.Python3Component.Create("Test", @"import System
@@ -2464,7 +2466,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 ", EnsureCRLF(source));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_CustomScriptAndParamsToScript_Python2()
         {
             GHP.Components.IronPython2Component c = GHP.Components.IronPython2Component.Create("Test", @"import System
@@ -2527,7 +2529,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
 ", EnsureCRLF(source));
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_IsSDKMode_CSharp()
         {
             GHP.Components.CSharpComponent c = GHP.Components.CSharpComponent.Create("Test", @"using System;
@@ -2555,7 +2557,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsTrue(c.IsSDKMode);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_IsNotSDKMode_CSharp()
         {
             GHP.Components.CSharpComponent c = GHP.Components.CSharpComponent.Create("Test", "using System;", emptyParams: true);
@@ -2563,7 +2565,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsFalse(c.IsSDKMode);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_IsSDKMode_Python3()
         {
             GHP.Components.Python3Component c = GHP.Components.Python3Component.Create("Test", @"import System
@@ -2580,7 +2582,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsTrue(c.IsSDKMode);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_IsNotSDKMode_Python3()
         {
             GHP.Components.Python3Component c = GHP.Components.Python3Component.Create("Test", "import System", emptyParams: true);
@@ -2588,7 +2590,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsFalse(c.IsSDKMode);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_IsSDKMode_Python2()
         {
             GHP.Components.IronPython2Component c = GHP.Components.IronPython2Component.Create("Test", @"import System
@@ -2605,7 +2607,7 @@ class MyComponent(Grasshopper.Kernel.GH_ScriptInstance):
             Assert.IsTrue(c.IsSDKMode);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_CreateAPI_IsNotSDKMode_Python2()
         {
             GHP.Components.IronPython2Component c = GHP.Components.IronPython2Component.Create("Test", "import System", emptyParams: true);
@@ -2725,7 +2727,7 @@ public class Script_Instance : GH_ScriptInstance
             { TestName = "TestGH1_Component_ParamsCollect_CSharp_ConflictingNamespaces_SystemDrawingColor_LongEto" };
         }
 
-        [Test, TestCaseSource(nameof(GetConflictingNamespaceTestCases))]
+        [Test, InvokeOnUI, TestCaseSource(nameof(GetConflictingNamespaceTestCases))]
         public void TestGH1_Component_ParamsCollect_CSharp_ConflictingNamespaces(string source, string expected)
         {
             IScriptObject script = GHP.Components.CSharpComponent.Create("Test", source);
@@ -2735,7 +2737,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual(expected, script.Text);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Params_UnwrapData_Default()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86062
@@ -2752,7 +2754,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsFalse(sparam.Expands ?? true);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Params_UnwrapData_Archive()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86062
@@ -2780,7 +2782,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.IsFalse(fresh.ExpandsItems);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Execute_UnwrapData_Python3_Dict()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86062
@@ -2812,7 +2814,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual(1, data.Count);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Execute_UnwrapData_Python3_List()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86062
@@ -2841,7 +2843,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual(1, data.Count);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Execute_UnwrapData_Python2_Dict()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86062
@@ -2873,7 +2875,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual(1, data.Count);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Execute_UnwrapData_Python2_List()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86062
@@ -2902,7 +2904,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual(1, data.Count);
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Component_Execute_UnwrapData_CSharp_Dictionary()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-86062

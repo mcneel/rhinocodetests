@@ -1,8 +1,10 @@
 #pragma warning disable IDE0090 // Use 'new(...)'
 #pragma warning disable IDE0130 // Namespace does not match folder structure
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Rhino.Runtime.Code;
@@ -169,11 +171,18 @@ namespace RhinoCodePlatform.Rhino3D.Tests
 
             }
 
-#if RELEASE
-            _isSkipped = uriStr.Contains("_onlylocal") ? new IsSkipped($"Test is meant to be only run locally") : _isSkipped;
-#endif
+            if (uriStr.Contains("_winforms") && !OperatingSystem.IsWindows())
+                _isSkipped = new IsSkipped("Windows Forms only works on Windows");
+
+            // these use features that only exist in debug builds of Rhino
+            if (uriStr.Contains("_onlylocal") && !IsDebugRhino())
+                _isSkipped = new IsSkipped("Test needs a local debug build of Rhino");
 
             ExpectsRhinoDocument = File.Exists(GetRhinoFile());
+
+            // other platforms can not make the 3dm the active document yet
+            if (ExpectsRhinoDocument && !OperatingSystem.IsWindows())
+                _isSkipped = new IsSkipped("Tests with a Rhino file only work on Windows");
         }
 
         public void TestSkip() => _isSkipped.TestSkip();
@@ -199,5 +208,8 @@ namespace RhinoCodePlatform.Rhino3D.Tests
         }
 
         public override string ToString() => Name;
+
+        static bool IsDebugRhino()
+            => typeof(Code).Assembly.GetCustomAttribute<DebuggableAttribute>()?.IsJITOptimizerDisabled ?? false;
     }
 }

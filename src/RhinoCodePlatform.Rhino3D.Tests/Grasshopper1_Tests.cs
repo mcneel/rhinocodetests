@@ -3,6 +3,8 @@ using System.Collections.Generic;
 
 using NUnit.Framework;
 
+using Rhino.Testing.Fixtures;
+
 using Rhino.Runtime.Code;
 using Rhino.Runtime.Code.Execution;
 using Rhino.Runtime.Code.Text;
@@ -16,7 +18,7 @@ namespace RhinoCodePlatform.Rhino3D.Tests
     [TestFixture]
     public class Grasshopper1_Tests : GH1ScriptFixture
     {
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGH1_Error()
         {
             const string source =
@@ -44,7 +46,7 @@ namespace RhinoCodePlatform.Rhino3D.Tests
             throw new Exception("Failed collecting error from Grasshopper definition");
         }
 
-        [Test, TestCaseSource(nameof(GetTestDefinitions))]
+        [Test, InvokeOnUI, TestCaseSource(nameof(GetTestDefinitions))]
         public void TestGH1_Script(ScriptInfo scriptInfo)
         {
             scriptInfo.TestSkip();
@@ -111,7 +113,7 @@ namespace RhinoCodePlatform.Rhino3D.Tests
             }
         }
 
-        [Test]
+        [Test, InvokeOnUI]
         public void TestGrasshopper_Flags_Defaults()
         {
             Code code = GetGrasshopper().CreateCode();

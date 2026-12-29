@@ -37,6 +37,8 @@ namespace RhinoCodePlatform.Rhino3D.Tests
                 {
                     XmlSerializer serializer = new(typeof(TestSettings));
                     s_settings = Rhino.Testing.Configs.Deserialize<TestSettings>(serializer, settingsFile);
+                    s_settings.TestFilesDirectory =
+                        Path.GetFullPath(Path.Combine(Rhino.Testing.Configs.Current.SettingsDir, s_settings.TestFilesDirectory));
 
                     return;
                 }
@@ -61,7 +63,9 @@ namespace RhinoCodePlatform.Rhino3D.Tests
 
         public override void OneTimeSetup()
         {
-            PatchHopsConfigs();
+            // hops tests only run on Windows, so leave the user's settings alone elsewhere
+            if (OperatingSystem.IsWindows())
+                PatchHopsConfigs();
 
             base.OneTimeSetup();
 
@@ -72,13 +76,30 @@ namespace RhinoCodePlatform.Rhino3D.Tests
 
             LoadRhinoCode();
             LoadLanguages();
-            LoadRhinoPlugins();
+            InvokeOnUI(LoadRhinoPlugins);
             LoadGrasshopperPlugins();
             LoadGrasshopper2Plugins();
 
             StartComputeInstance();
 
-            PatchPIPConfigs();
+            // the shared pip folder is not writable on macOS
+            if (OperatingSystem.IsWindows())
+                PatchPIPConfigs();
+
+            // test runners start in different folders, but test scripts expect this one
+            Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+        }
+
+        /// <summary>
+        /// Runs the action on Rhino's main thread. Use the InvokeOnUI attribute for whole tests, unless they are async.
+        /// </summary>
+        public static void InvokeOnUI(Action action)
+        {
+#if WINDOWS
+            action();
+#else
+            Rhino.Testing.RhinoLauncher.Current.InvokeOnUI(action);
+#endif
         }
 
         public override void OneTimeTearDown()

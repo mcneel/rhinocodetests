@@ -8423,7 +8423,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override BoundingBox ClippingBox
 {{
 {TAB}get => base.ClippingBox;
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(1);
@@ -8431,7 +8431,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void AfterRunScript()
 {{
 {TAB}base.AfterRunScript();
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(2);
@@ -8439,7 +8439,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void AppendAdditionalMenuItems(ToolStripDropDown menu)
 {{
 {TAB}base.AppendAdditionalMenuItems(menu);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(3);
@@ -8447,7 +8447,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void BeforeRunScript()
 {{
 {TAB}base.BeforeRunScript();
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(4);
@@ -8455,7 +8455,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void DrawViewportMeshes(IGH_PreviewArgs args)
 {{
 {TAB}base.DrawViewportMeshes(args);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(5);
@@ -8463,7 +8463,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void DrawViewportWires(IGH_PreviewArgs args)
 {{
 {TAB}base.DrawViewportWires(args);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(6);
@@ -8471,7 +8471,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"protected override void Initialize()
 {{
 {TAB}base.Initialize();
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(7);
@@ -8479,7 +8479,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void InvokeRunScript(RunContext context, Code code)
 {{
 {TAB}base.InvokeRunScript(context, code);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(8);
@@ -8487,7 +8487,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void Print(string text)
 {{
 {TAB}base.Print(text);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(9);
@@ -8495,7 +8495,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void Print(string format, params object[] args)
 {{
 {TAB}base.Print(format, args);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(10);
@@ -8503,7 +8503,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void Reflect(object obj)
 {{
 {TAB}base.Reflect(obj);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(11);
@@ -8511,7 +8511,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override void Reflect(object obj, string method_name)
 {{
 {TAB}base.Reflect(obj, method_name);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(12);
@@ -8519,7 +8519,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"protected override void Dispose()
 {{
 {TAB}base.Dispose();
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(13);
@@ -8527,7 +8527,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override bool Equals(object obj)
 {{
 {TAB}return base.Equals(obj);
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(14);
@@ -8535,7 +8535,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override int GetHashCode()
 {{
 {TAB}return base.GetHashCode();
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
 
             c = completions.ElementAt(15);
@@ -8543,7 +8543,7 @@ public class Script_Instance : GH_ScriptInstance
             Assert.AreEqual($@"public override string ToString()
 {{
 {TAB}return base.ToString();
-}}", c.CommitText);
+}}".ReplaceLineEndings(), c.CommitText);
             Assert.AreNotEqual(TextRange.Empty, c.Range);
         }
 
@@ -10557,7 +10557,10 @@ await foreach (var n in CountAsync(10, 5, default))
 ";
 
             Code code = GetLanguage(LanguageSpec.CSharp).CreateCode(script);
-            Assert.DoesNotThrowAsync(() => code.RunAsync(new RunContext()));
+            // async code must end on the thread it started on, and awaits continue on the UI thread
+            Task run = Task.CompletedTask;
+            SetupFixture.InvokeOnUI(() => run = code.RunAsync(new RunContext()));
+            Assert.DoesNotThrowAsync(() => run);
         }
 
         [Test]

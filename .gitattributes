@@ -1,3 +1,6 @@
+# tests compare text and positions that depend on these line endings
+src/**/*.cs text eol=crlf
+
 *.gh filter=lfs diff=lfs merge=lfs -text
 *.ghuser filter=lfs diff=lfs merge=lfs -text
 *.ghz filter=lfs diff=lfs merge=lfs -text

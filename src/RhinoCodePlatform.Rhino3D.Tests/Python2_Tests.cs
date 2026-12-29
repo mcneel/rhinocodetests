@@ -1348,7 +1348,7 @@ Input:
 Returns:
 	points [Point] - Intersection events
 	params_a [Number] - Parameters on first curve
-	params_b [Number] - Parameters on second curve".Replace(Environment.NewLine, "\n"), sig.Description);
+	params_b [Number] - Parameters on second curve".ReplaceLineEndings("\n"), sig.Description);
 
         }
 
@@ -1381,7 +1381,7 @@ Input:
 Returns:
 	points [Point] - Intersection events
 	params_a [Number] - Parameters on first curve
-	params_b [Number] - Parameters on second curve".Replace(Environment.NewLine, "\n"), sig.Description);
+	params_b [Number] - Parameters on second curve".ReplaceLineEndings("\n"), sig.Description);
 
         }
 
@@ -1755,6 +1755,9 @@ print(
         public void TestPython2_ExecuteTrace_Imported()
         {
             // https://mcneel.myjetbrains.com/youtrack/issue/RH-85987
+            if (OperatingSystem.IsMacOS())
+                Assert.Ignore("Rhino lists Python 2 error lines in reverse order on macOS");
+
             string fpath = string.Empty;
             Assert.True(TryGetTestFile(@"py2\exec_trace\main_2.py", out fpath));
 

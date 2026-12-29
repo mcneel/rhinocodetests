@@ -1,25 +1,35 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net9.0-windows</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">net9.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">net10.0</TargetFrameworks>
     <NoWarn>$(NoWarn);SYSLIB0014</NoWarn>
+    <!-- Rhino for macOS does not include Rhino.Runtime.Code.Testing.dll. Set this to the folder that has it -->
+    <RhinoCodeTestingDirectory Condition="'$(RhinoCodeTestingDirectory)' == ''">$(RhinoSystemDirectory)</RhinoCodeTestingDirectory>
+    <!-- global.json picks this runner for every test project -->
+    <EnableNUnitRunner>true</EnableNUnitRunner>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Mono.Cecil" Version="0.11.6" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
-    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
     <PackageReference Include="NUnit" Version="3.14.0" />
-    <PackageReference Include="Rhino.Testing" Version="9.0.4-beta" ExcludeAssets="compile" GeneratePathProperty="true" />
-    <Reference Include="$(PkgRhino_Testing)\lib\net9.0\Rhino.Testing.dll" Private="true" />
+    <PackageReference Include="Rhino.Testing" Version="9.0.10-beta" ExcludeAssets="compile" GeneratePathProperty="true" />
+    <Reference Include="$(PkgRhino_Testing)\lib\net9.0\Rhino.Testing.dll" Private="true" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
+    <Reference Include="$(PkgRhino_Testing)\lib\net10.0\Rhino.Testing.dll" Private="true" Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" PrivateAssets="all" />
     <PackageReference Include="System.Drawing.Common" Version="8.0.4" />
     <PackageReference Include="NuGet.Commands" Version="6.12.1" />
   </ItemGroup>
 
+  <!-- Rhino can not start with a different version of these beside the tests -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <PackageReference Update="System.Drawing.Common;NuGet.Commands" ExcludeAssets="runtime" />
+  </ItemGroup>
+
   <ItemGroup>
     <Reference Include="Rhino.Runtime.Code" HintPath="$(RhinoSystemDirectory)\Rhino.Runtime.Code.dll" Private="True" />
-    <Reference Include="Rhino.Runtime.Code" HintPath="$(RhinoSystemDirectory)\Rhino.Runtime.Code.Testing.dll" Private="True" />
+    <Reference Include="Rhino.Runtime.Code.Testing" HintPath="$(RhinoCodeTestingDirectory)\Rhino.Runtime.Code.Testing.dll" Private="True" />
 
     <Reference Include="RhinoCommon" HintPath="$(RhinoSystemDirectory)\RhinoCommon.dll" Private="False" />
     <Reference Include="RhinoCodePlatform.GH" HintPath="$(RhinoSystemDirectory)\RhinoCodePlatform.GH.dll" Private="False" />
@@ -42,6 +52,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="Rhino.Testing.Configs.xml" CopyToOutputDirectory="Always" />
+    <None Update="_Configs\Rhino.Testing.Configs.Windows.xml" Link="Rhino.Testing.Configs.xml" CopyToOutputDirectory="Always" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
+    <None Update="_Configs\Rhino.Testing.Configs.macOS.xml" Link="Rhino.Testing.Configs.xml" CopyToOutputDirectory="Always" Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
   </ItemGroup>
 </Project>

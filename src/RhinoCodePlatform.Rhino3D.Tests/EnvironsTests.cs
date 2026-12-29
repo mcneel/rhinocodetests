@@ -409,11 +409,15 @@ namespace RhinoCodePlatform.Rhino3D.Tests
 
       // Yak
       IEnvirons yak = RhinoCode.PackageEnvirons.WherePasses(new EnvironsSpec("*.*.yak")).First();
-      yak.AddPackages(new PackageSpec[] { new("BitmapPlus"), new("BFS") });
+      // BitmapPlus is only published for Windows
+      PackageSpec[] yakSpecs = OperatingSystem.IsWindows()
+        ? new PackageSpec[] { new("BitmapPlus"), new("BFS") }
+        : new PackageSpec[] { new("BFS") };
+      yak.AddPackages(yakSpecs);
       using IEnvironConnection yakcn = yak.Connect(ctx);
       p = yakcn.QueryLocal(token).First();
       Assert.That(p.Availability, Is.EqualTo(PackageAvailability.Available));
-      ps = yakcn.Query(new PackageSpec[] { new("BitmapPlus") }, opts, token).First();
+      ps = yakcn.Query(new PackageSpec[] { yakSpecs[0] }, opts, token).First();
       Assert.That(ps.Availability, Is.EqualTo(PackageAvailability.AvailableOnProvider));
 
       // Wheel
