@@ -629,7 +629,7 @@ import rx
             code.Run(ctx);
 
             pkgPath = ctx.Outputs.Get<string>(nameof(pkgPath));
-            Assert.True(new Regex(@"[Ll]ib[\\/]site-packages[\\/]").IsMatch(pkgPath));
+            Assert.True(new Regex(@"[Ll]ib[\\/](python3\.\d+[\\/])?site-packages[\\/]").IsMatch(pkgPath));
         }
 
         [Test]
@@ -662,7 +662,7 @@ import fpdf
             code.Run(ctx);
 
             pkgPath = ctx.Outputs.Get<string>(nameof(pkgPath));
-            Assert.True(new Regex(@"[Ll]ib[\\/]site-packages[\\/]").IsMatch(pkgPath));
+            Assert.True(new Regex(@"[Ll]ib[\\/](python3\.\d+[\\/])?site-packages[\\/]").IsMatch(pkgPath));
         }
 
         [Test]
@@ -2614,7 +2614,7 @@ Input:
 Returns:
 	points [Point] - Intersection events
 	params_a [Number] - Parameters on first curve
-	params_b [Number] - Parameters on second curve".Replace(Environment.NewLine, "\n"), sig.Description);
+	params_b [Number] - Parameters on second curve".ReplaceLineEndings("\n"), sig.Description);
 
         }
 
@@ -2647,7 +2647,7 @@ Input:
 Returns:
 	points [Point] - Intersection events
 	params_a [Number] - Parameters on first curve
-	params_b [Number] - Parameters on second curve".Replace(Environment.NewLine, "\n"), sig.Description);
+	params_b [Number] - Parameters on second curve".ReplaceLineEndings("\n"), sig.Description);
 
         }
 

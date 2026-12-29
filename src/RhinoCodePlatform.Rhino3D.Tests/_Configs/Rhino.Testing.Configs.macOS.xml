@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Settings>
+  <RhinoSystemDirectory>/Applications/Rhino 9.app</RhinoSystemDirectory>
+  <LoadLegacyIronPython>true</LoadLegacyIronPython>
+  <LoadGrasshopper>true</LoadGrasshopper>
+  <LoadGrasshopper2>true</LoadGrasshopper2>
+  <!-- Ensure commands and rhinocode plugins are loaded -->
+  <!-- This pre-registers the plugin so compute can load these as well -->
+  <LoadPlugins>
+    <Plugin Location="RhCore.framework/Versions/A/Resources/ManagedPlugIns/Commands.rhp/Commands.rhp" />
+    <Plugin Location="RhCore.framework/Versions/A/Resources/ManagedPlugIns/RhinoCodePlugin.rhp/RhinoCodePlugin.rhp" />
+  </LoadPlugins>
+  <TestFilesDirectory>../../../../../files/</TestFilesDirectory>
+</Settings>

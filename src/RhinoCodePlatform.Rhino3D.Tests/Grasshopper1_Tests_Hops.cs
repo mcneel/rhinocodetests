@@ -10,7 +10,7 @@ namespace RhinoCodePlatform.Rhino3D.Tests
     [TestFixture]
     public class Grasshopper1_Tests_Hops : GH1ScriptFixture
     {
-        [Test]
+        [Test, Platform("Win")]
         public void TestGH1_Script_Hops_Configurations()
         {
             string appdata = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);

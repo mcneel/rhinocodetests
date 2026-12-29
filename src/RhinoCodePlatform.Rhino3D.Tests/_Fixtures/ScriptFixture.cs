@@ -60,11 +60,10 @@ namespace RhinoCodePlatform.Rhino3D.Tests
         protected static bool TryGetTestFile(string subPath, out string filePath)
         {
             filePath = default;
-            Rhino.Testing.Configs configs = Rhino.Testing.Configs.Current;
 
             if (SetupFixture.TryGetTestFiles(out string fileDir))
             {
-                filePath = Path.GetFullPath(Path.Combine(configs.SettingsDir, fileDir, subPath));
+                filePath = GetFullPath(fileDir, subPath);
                 return true;
             }
 
@@ -83,20 +82,17 @@ namespace RhinoCodePlatform.Rhino3D.Tests
 
         protected static IEnumerable<object[]> GetTestScripts(string subPath, string fileFilter)
         {
-            Rhino.Testing.Configs configs = Rhino.Testing.Configs.Current;
+            // fail when files are missing, otherwise these tests just disappear
+            if (!SetupFixture.TryGetTestFiles(out string fileDir))
+                throw new DirectoryNotFoundException("Can not find test files. Check TestFilesDirectory in Rhino.Testing.Configs.xml");
 
-            if (SetupFixture.TryGetTestFiles(out string fileDir))
-            {
-                string fullpath = Path.GetFullPath(Path.Combine(configs.SettingsDir, fileDir, subPath));
-                if (Directory.Exists(fullpath))
-                {
-                    foreach (var filePath in Directory.GetFiles(fullpath, fileFilter))
-                        yield return new object[] { new ScriptInfo(new Uri(filePath)) };
-                }
-                else
-                    yield break;
-            }
+            foreach (var filePath in Directory.GetFiles(GetFullPath(fileDir, subPath), fileFilter))
+                yield return new object[] { new ScriptInfo(new Uri(filePath)) };
         }
+
+        // test paths are written with windows separators
+        static string GetFullPath(string fileDir, string subPath)
+            => Path.GetFullPath(Path.Combine(fileDir, subPath.Replace('\\', Path.DirectorySeparatorChar)));
 
         protected static RunContext GetRunContext(bool captureStdout = true) => GetRunContext(new RunContext(), captureStdout);
 
