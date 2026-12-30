@@ -20,7 +20,8 @@
 
   <!-- Keep the same Rhino as Rhino.Testing.Configs.macOS.xml -->
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
-    <RhinoSystemDirectory>/Applications/Rhino 9.app/Contents/Frameworks/RhCore.framework/Resources</RhinoSystemDirectory>
+    <RhinoSystemDirectory>/Users/ein/Library/Developer/Xcode/DerivedData/MacRhino-dufwvmolkatqjqccdpiomhlbcbzc/Build/Products/Debug/Rhinoceros.app/Contents/Frameworks/RhCore.framework/Resources</RhinoSystemDirectory>
+    <RhinoCodeTestingDirectory>/Users/ein/gits/rhino-9/src4/bin/DebugMacRhino</RhinoCodeTestingDirectory>
     <RhinoPluginsDirectory>$(RhinoSystemDirectory)/ManagedPlugIns</RhinoPluginsDirectory>
     <GrasshopperPluginDirectory>$(RhinoPluginsDirectory)\GrasshopperPlugin.rhp</GrasshopperPluginDirectory>
     <Grasshopper2PluginDirectory>$(RhinoPluginsDirectory)\Grasshopper2Plugin.rhp</Grasshopper2PluginDirectory>
