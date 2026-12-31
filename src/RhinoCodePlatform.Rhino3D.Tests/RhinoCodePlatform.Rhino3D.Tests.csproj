@@ -14,7 +14,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
     <PackageReference Include="NUnit" Version="3.14.0" />
-    <PackageReference Include="Rhino.Testing" Version="9.0.10-beta" ExcludeAssets="compile" GeneratePathProperty="true" />
+    <PackageReference Include="Rhino.Testing" Version="9.0.12-beta" ExcludeAssets="compile" GeneratePathProperty="true" />
     <Reference Include="$(PkgRhino_Testing)\lib\net9.0\Rhino.Testing.dll" Private="true" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
     <Reference Include="$(PkgRhino_Testing)\lib\net10.0\Rhino.Testing.dll" Private="true" Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" PrivateAssets="all" />
